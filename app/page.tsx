@@ -101,33 +101,33 @@ export default function Home() {
           <h2 className="font-mono-ui text-[11.5px] uppercase tracking-[0.12em] text-[var(--faint)] mb-6">
             Experience
           </h2>
-          <div className="space-y-8">
+          <div className="space-y-7">
             {experience.map((job) => (
-              <div key={job.id} className="grid sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6">
-                <div className="font-mono-ui text-[12px] text-[var(--faint)] pt-0.5">
-                  {job.dates}
+              <div key={job.id} className="flex items-start gap-3.5">
+                <div className="w-10 h-[22px] flex items-center justify-center shrink-0">
+                  {job.logo && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={job.logo}
+                      alt={`${job.company} logo`}
+                      className={`object-contain ${
+                        job.logoWide ? "h-[8px] w-auto max-w-[40px]" : "h-[18px] w-[18px]"
+                      } ${job.logoInvertDark ? "logo-invert" : "logo-blue-pop"}`}
+                    />
+                  )}
                 </div>
-                <div className="flex items-start gap-3.5">
-                  <div className="w-10 h-[22px] flex items-center justify-center shrink-0">
-                    {job.logo && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={job.logo}
-                        alt={`${job.company} logo`}
-                        className={`object-contain ${
-                          job.logoWide ? "h-[8px] w-auto max-w-[40px]" : "h-[18px] w-[18px]"
-                        } ${job.logoInvertDark ? "logo-invert" : "logo-blue-pop"}`}
-                      />
-                    )}
-                  </div>
-                  <div className="min-w-0">
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-4">
                     <h3 className="text-[15.5px] font-semibold text-[var(--ink)] leading-snug">
                       {job.headline}
                     </h3>
-                    <p className="text-[14.5px] leading-[1.6] text-[var(--prose)] mt-1.5">
-                      {job.summary}
-                    </p>
+                    <span className="font-mono-ui text-[12px] text-[var(--faint)] shrink-0">
+                      {job.dates}
+                    </span>
                   </div>
+                  <p className="text-[14.5px] leading-[1.6] text-[var(--prose)] mt-1">
+                    {job.summary}
+                  </p>
                 </div>
               </div>
             ))}
@@ -141,32 +141,32 @@ export default function Home() {
           </h2>
           <div className="space-y-6">
             {education.map((edu) => (
-              <div key={edu.school} className="grid sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6">
-                <div className="font-mono-ui text-[12px] text-[var(--faint)] pt-0.5">
-                  {edu.dates}
+              <div key={edu.school} className="flex items-start gap-3.5">
+                <div className="w-10 h-[22px] flex items-center justify-center shrink-0">
+                  {edu.logo && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={edu.logo}
+                      alt={`${edu.school} logo`}
+                      className="h-[18px] w-[18px] object-contain logo-blue-pop"
+                    />
+                  )}
                 </div>
-                <div className="flex items-start gap-3.5">
-                  <div className="w-10 h-[22px] flex items-center justify-center shrink-0">
-                    {edu.logo && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={edu.logo}
-                        alt={`${edu.school} logo`}
-                        className="h-[18px] w-[18px] object-contain logo-blue-pop"
-                      />
-                    )}
-                  </div>
-                  <div className="min-w-0">
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-4">
                     <h3 className="text-[15.5px] font-semibold text-[var(--ink)] leading-snug">
                       {edu.school}
                     </h3>
-                    <div className="text-[14px] text-[var(--prose)] mt-0.5">
-                      {edu.degree} · {edu.gpa}
-                    </div>
-                    {edu.note && (
-                      <div className="text-[13px] text-[var(--muted)] mt-0.5">{edu.note}</div>
-                    )}
+                    <span className="font-mono-ui text-[12px] text-[var(--faint)] shrink-0">
+                      {edu.dates}
+                    </span>
                   </div>
+                  <div className="text-[14px] text-[var(--prose)] mt-0.5">
+                    {edu.degree} · {edu.gpa}
+                  </div>
+                  {edu.note && (
+                    <div className="text-[13px] text-[var(--muted)] mt-0.5">{edu.note}</div>
+                  )}
                 </div>
               </div>
             ))}
