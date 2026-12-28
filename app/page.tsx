@@ -122,10 +122,10 @@ export default function Home() {
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-[15.5px] font-semibold text-[var(--ink)] leading-snug">
-                      {job.company}
+                      {job.headline}
                     </h3>
                     <div className="text-[13.5px] text-[var(--muted)] mt-0.5">
-                      {job.role} · {job.location}
+                      {job.subtitle}
                     </div>
                     <p className="text-[14.5px] leading-[1.6] text-[var(--prose)] mt-2">
                       {job.summary}

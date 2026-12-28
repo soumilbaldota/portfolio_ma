@@ -60,6 +60,8 @@ export type Experience = {
   company: string;
   location: string;
   role: string;
+  headline: string;
+  subtitle: string;
   dates: string;
   // which scene sprite opens this role
   sprite: string;
@@ -79,6 +81,8 @@ export const experience: Experience[] = [
     company: "Cloudflare",
     location: "Austin, TX",
     role: "Systems Engineer · Performance / MAPS Team",
+    headline: "Systems Engineer @ Cloudflare",
+    subtitle: "Performance / MAPS · Austin, TX",
     dates: "Starting Jan 4, 2027",
     sprite: "cloudflare",
     logo: "/logos/clean/cloudflare.png",
@@ -92,6 +96,8 @@ export const experience: Experience[] = [
     company: "Columbia University",
     location: "New York City, NY",
     role: "Teaching Assistant · Operating Systems (Prof. Jason Nieh)",
+    headline: "OS Teaching Assistant @ Columbia University",
+    subtitle: "Prof. Jason Nieh · New York City, NY",
     dates: "Sep 2026 – Dec 2026",
     sprite: "tux",
     logo: "/logos/clean/columbia.png",
@@ -105,6 +111,8 @@ export const experience: Experience[] = [
     company: "Cloudflare",
     location: "Austin, TX",
     role: "Software Engineering Intern · Performance Team",
+    headline: "SWE Intern @ Cloudflare",
+    subtitle: "Performance Team · Austin, TX",
     dates: "May 2026 – Aug 2026",
     sprite: "cloudflare",
     logo: "/logos/clean/cloudflare.png",
@@ -138,6 +146,8 @@ export const experience: Experience[] = [
     company: "Columbia University",
     location: "New York City, NY",
     role: "Graduate Student Researcher · Software Systems Lab",
+    headline: "Graduate Student Researcher @ Columbia University",
+    subtitle: "Software Systems Lab · New York City, NY",
     dates: "Jan 2026 – Present",
     sprite: "tux",
     logo: "/logos/clean/columbia.png",
@@ -161,6 +171,8 @@ export const experience: Experience[] = [
     company: "Maximl Labs",
     location: "Bengaluru, India",
     role: "Software Engineer (Intern → Full-time)",
+    headline: "Software Engineer @ Maximl Labs",
+    subtitle: "Intern → Full-time · Bengaluru, India",
     dates: "Jun 2023 – Jul 2025",
     sprite: "oilplant",
     logo: "/logos/clean/maximl.png",
@@ -198,6 +210,8 @@ export const experience: Experience[] = [
     company: "Samsung Research",
     location: "Bengaluru, India",
     role: "Machine Learning Intern",
+    headline: "ML Intern @ Samsung Research",
+    subtitle: "Bengaluru, India",
     dates: "Nov 2022 – Jun 2023",
     sprite: "samsung",
     logo: "/logos/clean/samsung.png",
@@ -215,6 +229,8 @@ export const experience: Experience[] = [
     company: "CERN · Google Summer of Code",
     location: "Remote",
     role: "Open Source Contributor",
+    headline: "Open Source Contributor @ CERN",
+    subtitle: "Google Summer of Code · Remote",
     dates: "Jun 2022 – Sep 2022",
     sprite: "cern",
     logo: "/logos/clean/cern.png",
