@@ -12,7 +12,7 @@ export default function Home() {
         {/* Intro */}
         <section className="pb-12 border-b border-[var(--hair)] flex flex-col-reverse sm:flex-row sm:items-start sm:justify-between gap-6">
           <div>
-            <h1 className="font-display text-[clamp(2rem,4.5vw,2.75rem)] font-semibold tracking-[-0.03em] leading-[1.08] text-[var(--ink)]">
+            <h1 className="font-display text-[clamp(1.85rem,4.5vw,2.75rem)] font-semibold tracking-[-0.03em] leading-[1.08] text-[var(--ink)] whitespace-nowrap">
               {profile.name}
             </h1>
             <p className="mt-4 max-w-[56ch] text-[16px] leading-[1.65] text-[var(--prose)]">
