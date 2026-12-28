@@ -138,7 +138,14 @@ export function InlineReport({ src, label }: InlineReportProps) {
             `\nhtml.dark .inline-report-root .matrix th { background: #1e1e1c; color: #a1a098; border-color: #2a2a26; }` +
             `\nhtml.dark .inline-report-root .matrix td { border-color: #2a2a26; }` +
             `\nhtml.dark .inline-report-root .info-dot { background: #1e1e1c; border-color: #3a3a35; color: #a1a098; }` +
-            `\nhtml.dark .inline-report-root .zone-label, html.dark .inline-report-root .zone-sub { fill: #f1f5f9; }` +
+            `\nhtml.dark .inline-report-root .car-stage { background: #171614; border-color: #2a2a26; }` +
+            `\nhtml.dark .inline-report-root .grad-bar { border-color: #2a2a26; }` +
+            `\nhtml.dark .inline-report-root .scale-bar { color: #a1a098; }` +
+            `\nhtml.dark .inline-report-root .zone-label.zone-outside { fill: #e6e5de; }` +
+            `\nhtml.dark .inline-report-root .zone-sub.zone-outside { fill: #a8a69e; }` +
+            `\nhtml.dark .inline-report-root #tooltip { background: rgba(24, 24, 22, 0.96); color: #f3f2ed; border: 1px solid #35342f; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5); }` +
+            `\nhtml.dark .inline-report-root #tooltip strong { color: #ffffff; }` +
+            `\nhtml.dark .inline-report-root .tooltip { background: rgba(24, 24, 22, 0.96); color: #f3f2ed; border: 1px solid #35342f; }` +
             `\nhtml.dark .inline-report-root article.card { background: transparent; border: none; box-shadow: none; padding: 0; }` +
             `\nhtml.dark .inline-report-root article.card p, html.dark .inline-report-root article.card ul, html.dark .inline-report-root article.card ol { color: #d6d5ce; }` +
             `\nhtml.dark .inline-report-root article.card code { background: #1e1e1c; color: #e6e5de; }` +
