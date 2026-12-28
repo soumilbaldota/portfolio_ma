@@ -4,6 +4,9 @@ import type { Metadata } from "next";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { SiteNav } from "../../components/SiteNav";
+import { InlineReport } from "../../components/InlineReport";
+import { SnugTpuPlots } from "../../components/SnugTpuPlots";
+import { SimambaArch } from "../../components/SimambaArch";
 import { blogs, getBlogBySlug, readBlogMarkdown } from "../../content/blogs";
 
 export function generateStaticParams() {
@@ -31,11 +34,12 @@ export default async function BlogPostPage({
   if (!post) notFound();
 
   const markdown = readBlogMarkdown(post.file);
+  const wide = Boolean(post.reportHref);
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
       <SiteNav />
-      <main className="mx-auto max-w-[780px] px-5 pt-12 pb-24">
+      <main className={`mx-auto ${wide ? "max-w-[1060px]" : "max-w-[780px]"} px-5 pt-12 pb-24`}>
         <Link
           href="/writing"
           className="inline-block font-mono-ui text-[12px] text-[var(--muted)] hover:text-[var(--ink)] mb-6"
@@ -50,18 +54,6 @@ export default async function BlogPostPage({
           <h1 className="font-display text-[clamp(1.75rem,3.6vw,2.45rem)] font-semibold tracking-[-0.025em] leading-[1.12] text-[var(--ink)]">
             {post.title}
           </h1>
-          {post.reportHref && (
-            <div className="mt-4">
-              <a
-                href={post.reportHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-brd)] bg-[var(--accent-soft)] px-3.5 py-1.5 text-[13px] font-medium text-[var(--accent)] hover:opacity-90 transition-opacity"
-              >
-                {post.reportLabel ?? "Open interactive report"} ↗
-              </a>
-            </div>
-          )}
         </header>
 
         {post.videoUrl && (
@@ -77,9 +69,17 @@ export default async function BlogPostPage({
           </div>
         )}
 
-        <article className="blog-prose">
+        {post.reportHref && (
+          <InlineReport src={post.reportHref} label={post.reportLabel} />
+        )}
+
+        {post.slug === "simamba" && <SimambaArch />}
+
+        <article className={`blog-prose ${wide ? "max-w-[740px]" : ""}`}>
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{markdown}</ReactMarkdown>
         </article>
+
+        {post.slug === "making-tpus-go-brrr" && <SnugTpuPlots />}
       </main>
     </div>
   );
