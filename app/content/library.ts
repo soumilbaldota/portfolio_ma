@@ -201,7 +201,6 @@ export type Project = {
 export const projectGroups = [
   "Kernel & Systems",
   "ML & AI",
-  "Quant & Finance",
   "Data & Analytics",
 ] as const;
 
@@ -278,42 +277,6 @@ export const projects: Project[] = [
     group: "ML & AI",
     desc: "CNN image classifier distinguishing 12 plant-seedling species, addressing class imbalance and background clutter; published as ICRTDA-157.",
     tech: ["Python", "PyTorch", "CNN"],
-  },
-  // ── Quant & Finance ──
-  {
-    id: "fixed_income",
-    title: "Fixed-Income Analytics Library",
-    group: "Quant & Finance",
-    desc: "Python library for OIS curve bootstrapping, bond/swap/FRA pricing, and DV01/key-rate sensitivities; Black-76 swaption pricing, SABR calibration, and a Hull-White model for Bermudan swaptions.",
-    tech: ["Python", "SABR", "Hull-White"],
-  },
-  {
-    id: "mortgage_prepayment",
-    title: "Mortgage Prepayment Risk",
-    group: "Quant & Finance",
-    desc: "XGBoost model on the Freddie Mac loan-level dataset predicting prepayment probability across 1M+ records, AUC 0.78 for valuation and risk-assessment.",
-    tech: ["Python", "XGBoost"],
-  },
-  {
-    id: "credit_risk_pd",
-    title: "Credit-Risk PD Model",
-    group: "Quant & Finance",
-    desc: "XGBoost probability-of-default model on public loan-level data, with a Shapley-value framework decomposing forecast gaps across PD/EAD/LGD and dashboards for portfolio risk and stress scenarios.",
-    tech: ["Python", "XGBoost", "SHAP"],
-  },
-  {
-    id: "give_me_credit",
-    title: "Explainable Federated Risk Model",
-    group: "Quant & Finance",
-    desc: "Financial-distress prediction with SHAP and Owen-value decomposition, simulating cross-silo federated learning (U.S. states as silos) on FINRA data to preserve privacy while holding accuracy.",
-    tech: ["Python", "SHAP", "Federated learning"],
-  },
-  {
-    id: "financial_resilience",
-    title: "Financial Resilience Simulation",
-    group: "Quant & Finance",
-    desc: "Agent-based simulation modeling the impact of income shocks on household mortgage defaults, evaluating financial-assistance products for product strategy.",
-    tech: ["Python", "Agent-based modeling"],
   },
   // ── Data & Analytics ──
   {
