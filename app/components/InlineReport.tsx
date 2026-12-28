@@ -102,9 +102,9 @@ export function InlineReport({ src, label }: InlineReportProps) {
           styleEl.id = styleId;
           styleEl.textContent =
             scopeCss(styles, ".inline-report-root") +
-            `\n.inline-report-root .container, .inline-report-root .page { max-width: 100%; padding: 0; }` +
+            `\n.inline-report-root .container, .inline-report-root .page { max-width: 100%; padding: 0; overflow-x: hidden; }` +
             `\n.inline-report-root header, .inline-report-root footer, .inline-report-root .topnav, .inline-report-root article.card > h1:first-child { display: none; }` +
-            `\n.inline-report-root { background: transparent; border-radius: 16px; }` +
+            `\n.inline-report-root { background: transparent; border-radius: 16px; max-width: 100%; overflow-x: hidden; }` +
             `\nhtml.dark .inline-report-root {
               --bg: #111110;
               --card: #171715;
