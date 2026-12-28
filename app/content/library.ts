@@ -249,13 +249,6 @@ export const projects: Project[] = [
     desc: "Recursive DNS server in C with A/AAAA/CNAME/MX support and TTL-aware LRU caching over UDP.",
     tech: ["C", "DNS", "UDP"],
   },
-  {
-    id: "arbitrage_bot",
-    title: "Prediction-Market Arbitrage Bot",
-    group: "Kernel & Systems",
-    desc: "Low-latency Rust trading bot connecting to the Kalshi and Polymarket websocket APIs to arbitrage weather-outcome prediction markets.",
-    tech: ["Rust", "WebSockets"],
-  },
   // ── ML & AI ──
   {
     id: "simamba",
