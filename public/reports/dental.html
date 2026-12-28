@@ -484,6 +484,142 @@
       color: #fff;
     }
 
+    .mobile-tooth-info {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(100, 116, 139, 0.25);
+      background: rgba(255, 255, 255, 0.72);
+      color: #334155;
+      font-size: 12.5px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .mobile-tooth-info strong {
+      color: var(--ink);
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 14px 10px 36px;
+      }
+
+      .stats-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .stat {
+        padding: 10px 12px;
+        border-radius: 12px;
+      }
+
+      .stat-num {
+        font-size: 19px;
+      }
+
+      .stat-lbl {
+        font-size: 11px;
+      }
+
+      .card {
+        padding: 14px;
+        border-radius: 14px;
+        margin-bottom: 14px;
+      }
+
+      .card h2 {
+        font-size: 16px;
+      }
+
+      .tabs-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+        gap: 6px;
+      }
+
+      .tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .tab-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 6px 11px;
+        font-size: 12px;
+      }
+
+      .sub-toggle {
+        align-self: flex-start;
+      }
+
+      .mouth-layout {
+        gap: 14px;
+      }
+
+      .mouth-canvas {
+        padding: 8px 4px 10px;
+        border-radius: 12px;
+      }
+
+      .mouth-canvas svg {
+        max-width: 100%;
+      }
+
+      .legend {
+        font-size: 11px;
+        gap: 8px;
+      }
+
+      .legend-bar {
+        width: auto;
+        flex: 1;
+        max-width: 150px;
+        height: 9px;
+      }
+
+      .mobile-tooth-info {
+        display: block;
+      }
+
+      .diff-label {
+        width: 96px;
+        font-size: 11px;
+      }
+
+      .age-table {
+        font-size: 11px;
+      }
+
+      .age-table th, .age-table td {
+        padding: 5px 2px;
+      }
+
+      .heat-cell {
+        min-width: 0;
+        width: 100%;
+        padding: 4px 2px;
+        font-size: 10.5px;
+      }
+
+      .tooltip {
+        display: none !important;
+      }
+    }
+
     footer {
       text-align: center;
       font-size: 12px;
@@ -527,6 +663,7 @@
             <div class="legend-bar"></div>
             <span id="leg-max">Max</span>
           </div>
+          <div class="mobile-tooth-info" id="mobile-tooth-info">Tap any tooth to inspect count &amp; share</div>
         </div>
 
         <div class="side-panel">
@@ -982,6 +1119,14 @@ window.DENTAL_DATA = {"summary": {"total_visits": 82832, "unique_patients": 7972
           `<strong>${TOOTH_NAMES[t.n]}</strong><br>
            <span style="color:#fbd38d;"><strong>${count.toLocaleString()}</strong> ${hm.unit} (${pct}%)</span>`
         );
+      });
+      g.addEventListener("click", () => {
+        const info = document.getElementById("mobile-tooth-info");
+        if (!info) return;
+        const hm = D.heatmaps[currentKey];
+        const count = hm.counts[String(t.n)] || 0;
+        const pct = hm.total ? ((100 * count) / hm.total).toFixed(1) : "0.0";
+        info.innerHTML = `<strong>${TOOTH_NAMES[t.n]}</strong> · ${count.toLocaleString()} ${hm.unit} (${pct}%)`;
       });
       g.addEventListener("mouseleave", hideTip);
 

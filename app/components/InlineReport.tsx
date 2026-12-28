@@ -132,6 +132,8 @@ export function InlineReport({ src, label }: InlineReportProps) {
             `\nhtml.dark .inline-report-root .bar-track { background: #242421; }` +
             `\nhtml.dark .inline-report-root .age-table th, html.dark .inline-report-root .age-table td { border-color: #2a2a26; color: #d6d5ce; }` +
             `\nhtml.dark .inline-report-root .diff-bar { opacity: 0.9; }` +
+            `\nhtml.dark .inline-report-root .mobile-tooth-info { background: #1e1d1a; border-color: #2e2d29; color: #d6d5ce; }` +
+            `\nhtml.dark .inline-report-root .mobile-tooth-info strong { color: #f3f2ed; }` +
             `\nhtml.dark .inline-report-root select { background: #1e1e1c; color: #f3f2ed; border-color: #2a2a26; }` +
             `\nhtml.dark .inline-report-root .why-chip, html.dark .inline-report-root .chip, html.dark .inline-report-root .clip { background: #1e1e1c; border-color: #2a2a26; color: #e6e5de; }` +
             `\nhtml.dark .inline-report-root .clip p { color: #d6d5ce; }` +
