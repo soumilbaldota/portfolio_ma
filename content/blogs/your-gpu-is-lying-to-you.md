@@ -24,6 +24,8 @@ That's the exact reason we built the experiment around **batching** alongside pr
 
 ## Building a Harness That Doesn't Pollute the GPU
 
+![Two-process harness: vLLM serves over HTTP while a separate Rust process reads NVML out-of-band without opening a CUDA context.](https://raw.githubusercontent.com/soumilbaldota/jpt/main/overleaf/figures/fig_methodology_hld.png)
+
 Our first rule was simple: measuring energy should never add work to the GPU being measured.
 
 So we split every job into two processes:
@@ -56,9 +58,15 @@ To be fair, we only saw this on the specific driver, firmware, and hardware stac
 
 If you profile LLM energy on an A6000 with a polling sidecar, it's worth checking your counter against an independent power trace first, because it will not throw an error while under-reporting.
 
+![NVML step response and counter error vs. polling interval on the RTX A6000, L40S, and RTX PRO 6000.](https://raw.githubusercontent.com/soumilbaldota/jpt/main/overleaf/figures/app_sensor.png)
+
 ---
 
 ## What Actually Saves Energy Per Token?
+
+![GPU energy per output token vs. batch size across all three GPUs, precisions, and both 8B models.](https://raw.githubusercontent.com/soumilbaldota/jpt/main/overleaf/figures/j_per_token_vs_batch.png)
+
+![Worst-to-best J/token ratio for batching, precision, and GPU generation.](https://raw.githubusercontent.com/soumilbaldota/jpt/main/overleaf/figures/factor_summary.png)
 
 Once the sensors were validated, the main-grid hierarchy was surprisingly clean:
 
@@ -120,6 +128,10 @@ Why does this happen? During autoregressive decode, every step streams the model
 
 ## Where the Rules Hold (and Where They Break)
 
+![Sparse MoE Qwen3-30B-A3B vs. dense Llama-3-8B energy per token.](https://raw.githubusercontent.com/soumilbaldota/jpt/main/overleaf/figures/e11_moe.png)
+
+![Decode J/token across vLLM, SGLang, and llama.cpp on identical BF16 weights.](https://raw.githubusercontent.com/soumilbaldota/jpt/main/overleaf/figures/e13_engines.png)
+
 A clean fixed-shape grid tells you the physics. Our extensions (`E7` to `E13`) showed what happens once real traffic shows up:
 
 - **Batching needs demand:** Under open-loop Poisson arrivals, a lightly loaded GPU (1/16 of capacity) spends **8.9× to 12×** more J/token because static board power keeps running between sparse requests.
@@ -159,6 +171,8 @@ A clean fixed-shape grid tells you the physics. Our extensions (`E7` to `E13`) s
 ---
 
 ## Reading Published Accelerator Claims With a Grain of Salt
+
+![Published accelerator J/token figures placed next to closest measured GPU runs (log scale).](https://raw.githubusercontent.com/soumilbaldota/jpt/main/overleaf/figures/q2_comparison.png)
 
 We also placed every convertible published figure for systems like **NorthPole** and **WaferLLM** next to our closest measured GPU run without rescaling anything. Every single convertible number landed within an order of magnitude of a batched, low-precision GPU.
 

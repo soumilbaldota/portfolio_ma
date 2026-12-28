@@ -6,6 +6,8 @@ We built **Simamba** ([simamba](https://github.com/hpmls26/simamba)) to test it 
 
 ## Why Simpson's Rule Was Worth Testing
 
+![Quadrature intuition: Euler, trapezoid, and Simpson discretization comparison.](/blog-assets/simamba/discretization_comparison.png)
+
 In simplified continuous time, an SSM layer updates a recurrent state `h(t)` driven by a forcing term `B(t)x(t)`:
 
 - **Euler** approximates the step integral using only the left endpoint.
@@ -23,6 +25,10 @@ To isolate discretization cleanly (instead of only comparing against stock Mamba
 ---
 
 ## What Overhead It Added
+
+![Smoothed pre-clip gradient norms for Simpson vs. trapezoid and Mamba-2.](/blog-assets/simamba/wandb_main_500m_grad_norm.png)
+
+![Median tail training throughput on Tesla V100.](/blog-assets/simamba/wandb_training_throughput.png)
 
 Adding the width-3 Simpson update wasn't free:
 
@@ -44,6 +50,10 @@ Not everything went against Simamba:
 ---
 
 ## What Losses and Tradeoffs Showed Up
+
+![Validation loss across the long-run 500M+ token comparison.](/blog-assets/simamba/wandb_main_500m_val_loss.png)
+
+![Equal-budget 50M-token discretization ablation.](/blog-assets/simamba/wandb_50m_discretization_val_loss.png)
 
 When we kept the comparison strict and equal-budget, the core result was clear:
 
