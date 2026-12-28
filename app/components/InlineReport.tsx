@@ -105,41 +105,57 @@ export function InlineReport({ src, label }: InlineReportProps) {
             `\n.inline-report-root { background: transparent; border-radius: 16px; }` +
             `\nhtml.dark .inline-report-root {
               --bg: #111110;
-              --card: #1a1a18;
-              --surface: #1a1a18;
-              --stage-bg: #1e293b;
-              --mouth-bg: #1e293b;
+              --card: #171715;
+              --surface: #171715;
+              --stage-bg: #171715;
+              --mouth-bg: #1b1a18;
               --ink: #f3f2ed;
-              --muted: #a1a098;
+              --muted: #9e9d95;
               --border: #2a2a26;
-              --shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+              --shadow: none;
             }` +
-            `\nhtml.dark .inline-report-root .tabs { background: #232320; border-color: #2a2a26; }` +
+            `\nhtml.dark .inline-report-root .tabs { background: #1e1e1c; border-color: #2a2a26; }` +
             `\nhtml.dark .inline-report-root .tabs button { color: #a1a098; }` +
-            `\nhtml.dark .inline-report-root .tabs button.active { background: #1a1a18; color: #f3f2ed; }` +
-            `\nhtml.dark .inline-report-root select { background: #232320; color: #f3f2ed; border-color: #2a2a26; }` +
-            `\nhtml.dark .inline-report-root .why-chip, html.dark .inline-report-root .chip, html.dark .inline-report-root .clip { background: #232320; border-color: #2a2a26; color: #e6e5de; }` +
+            `\nhtml.dark .inline-report-root .tabs button.active { background: #171715; color: #f3f2ed; }` +
+            `\nhtml.dark .inline-report-root .tab-btn { background: #1e1e1c; border-color: #2e2e2a; color: #d6d5ce; }` +
+            `\nhtml.dark .inline-report-root .tab-btn:hover { background: #282824; }` +
+            `\nhtml.dark .inline-report-root .tab-btn.active { background: #e6e5de; color: #141413; border-color: #e6e5de; }` +
+            `\nhtml.dark .inline-report-root .sub-toggle { background: #1e1e1c; }` +
+            `\nhtml.dark .inline-report-root .sub-btn { color: #9e9d95; }` +
+            `\nhtml.dark .inline-report-root .sub-btn.active { background: #2c2c28; color: #f3f2ed; box-shadow: none; }` +
+            `\nhtml.dark .inline-report-root .mouth-canvas { background: radial-gradient(circle at 50% 45%, #242320 0%, #191816 100%); border-color: #2d2c28; }` +
+            `\nhtml.dark .inline-report-root .region-label { fill: #a8a69e; }` +
+            `\nhtml.dark .inline-report-root .jaw-tag { fill: #84827a; }` +
+            `\nhtml.dark .inline-report-root .legend { color: #a8a69e; }` +
+            `\nhtml.dark .inline-report-root .legend-bar { border-color: rgba(255, 255, 255, 0.14); }` +
+            `\nhtml.dark .inline-report-root .top-val { color: #b5b3aa; }` +
+            `\nhtml.dark .inline-report-root .bar-track { background: #242421; }` +
+            `\nhtml.dark .inline-report-root .age-table th, html.dark .inline-report-root .age-table td { border-color: #2a2a26; color: #d6d5ce; }` +
+            `\nhtml.dark .inline-report-root .diff-bar { opacity: 0.9; }` +
+            `\nhtml.dark .inline-report-root select { background: #1e1e1c; color: #f3f2ed; border-color: #2a2a26; }` +
+            `\nhtml.dark .inline-report-root .why-chip, html.dark .inline-report-root .chip, html.dark .inline-report-root .clip { background: #1e1e1c; border-color: #2a2a26; color: #e6e5de; }` +
             `\nhtml.dark .inline-report-root .clip p { color: #d6d5ce; }` +
-            `\nhtml.dark .inline-report-root .matrix th { background: #232320; color: #a1a098; border-color: #2a2a26; }` +
+            `\nhtml.dark .inline-report-root .matrix th { background: #1e1e1c; color: #a1a098; border-color: #2a2a26; }` +
             `\nhtml.dark .inline-report-root .matrix td { border-color: #2a2a26; }` +
-            `\nhtml.dark .inline-report-root .info-dot { background: #232320; border-color: #3f3f3a; color: #a1a098; }` +
+            `\nhtml.dark .inline-report-root .info-dot { background: #1e1e1c; border-color: #3a3a35; color: #a1a098; }` +
             `\nhtml.dark .inline-report-root .zone-label, html.dark .inline-report-root .zone-sub { fill: #f1f5f9; }` +
+            `\nhtml.dark .inline-report-root article.card { background: transparent; border: none; box-shadow: none; padding: 0; }` +
             `\nhtml.dark .inline-report-root article.card p, html.dark .inline-report-root article.card ul, html.dark .inline-report-root article.card ol { color: #d6d5ce; }` +
-            `\nhtml.dark .inline-report-root article.card code { background: #262623; color: #e6e5de; }` +
-            `\nhtml.dark .inline-report-root .stage { background: #1c222a; border-color: #2f3a47; }` +
-            `\nhtml.dark .inline-report-root .sbox { background: #20201d; border-color: #2e2e2a; }` +
+            `\nhtml.dark .inline-report-root article.card code { background: #1e1e1c; color: #e6e5de; }` +
+            `\nhtml.dark .inline-report-root .stage { background: transparent; border-color: #2a2a26; }` +
+            `\nhtml.dark .inline-report-root .sbox { background: #171715; border-color: #2a2a26; }` +
             `\nhtml.dark .inline-report-root .sbox ul { color: #d6d5ce; }` +
             `\nhtml.dark .inline-report-root .realm { color: #60a5fa; }` +
             `\nhtml.dark .inline-report-root .ns { color: #fb923c; }` +
-            `\nhtml.dark .inline-report-root .fig { background-color: #16171a; background-image: radial-gradient(rgba(226, 232, 240, 0.08) 1px, transparent 1.2px); border-color: #2f333b; }` +
-            `\nhtml.dark .inline-report-root .fig svg { color: #e2e8f0; }` +
-            `\nhtml.dark .inline-report-root .fig svg text { stroke: #16171a; }` +
-            `\nhtml.dark .inline-report-root .fig svg .rk[data-solid] { fill: #16171a; }` +
-            `\nhtml.dark .inline-report-root .fig svg .mut, html.dark .inline-report-root .fig svg .c-mut { color: #94a3b8; }` +
+            `\nhtml.dark .inline-report-root .fig { background-color: transparent; background-image: none; border-color: #2a2a26; }` +
+            `\nhtml.dark .inline-report-root .fig svg { color: #e6e5de; }` +
+            `\nhtml.dark .inline-report-root .fig svg text { stroke: #111110; }` +
+            `\nhtml.dark .inline-report-root .fig svg .rk[data-solid] { fill: #111110; }` +
+            `\nhtml.dark .inline-report-root .fig svg .mut, html.dark .inline-report-root .fig svg .c-mut { color: #8c8b84; }` +
             `\nhtml.dark .inline-report-root .fig svg .c-realm { color: #60a5fa; }` +
             `\nhtml.dark .inline-report-root .fig svg .c-ns { color: #fb923c; }` +
-            `\nhtml.dark .inline-report-root #ah path { stroke: #e2e8f0; }` +
-            `\nhtml.dark .inline-report-root figcaption { color: #a1a098; }` +
+            `\nhtml.dark .inline-report-root #ah path { stroke: #e6e5de; }` +
+            `\nhtml.dark .inline-report-root figcaption { color: #9e9d95; }` +
             `\nhtml.dark .inline-report-root figcaption b { color: #f3f2ed; }`;
           document.head.appendChild(styleEl);
         }

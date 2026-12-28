@@ -7,6 +7,7 @@ import { SiteNav } from "../../components/SiteNav";
 import { InlineReport } from "../../components/InlineReport";
 import { SnugTpuPlots } from "../../components/SnugTpuPlots";
 import { SimambaArch } from "../../components/SimambaArch";
+import { SuperforkArch } from "../../components/SuperforkArch";
 import { blogs, getBlogBySlug, readBlogMarkdown } from "../../content/blogs";
 
 export function generateStaticParams() {
@@ -74,6 +75,8 @@ export default async function BlogPostPage({
         )}
 
         {post.slug === "simamba" && <SimambaArch />}
+
+        {post.slug === "container-forking-in-the-kernel" && <SuperforkArch />}
 
         {post.slug !== "forking-a-secret-without-reading-it" && (
           <article className={`blog-prose ${wide ? "max-w-[740px]" : ""}`}>
