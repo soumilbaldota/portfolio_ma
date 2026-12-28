@@ -21,7 +21,7 @@ export const profile = {
   github: "https://github.com/soumilbaldota",
   calendar:
     "https://calendar.google.com/calendar/appointments/schedules/AcZssZ2ja62H_eo2qU6_blBj5v2elCGFaQvYaJiD-JZZVbBYfZrskFWBECqqj6KcL7iokPUZsLx7_BlG?gv=true",
-  seeking: "Summer 2026 internships",
+  seeking: "Incoming Systems Engineer @ Cloudflare (Performance / MAPS)",
 };
 
 export type Education = {
@@ -69,6 +69,18 @@ export type Experience = {
 // Reverse-chronological by start date (canonical résumé order).
 export const experience: Experience[] = [
   {
+    id: "cloudflare_ft",
+    company: "Cloudflare",
+    location: "Austin, TX",
+    role: "Systems Engineer · Performance / MAPS Team",
+    dates: "Starting Jan 4, 2027",
+    sprite: "cloudflare",
+    summary:
+      "Joining full-time on the Performance / MAPS team.",
+    bullets: [],
+    tech: ["Rust", "eBPF", "C", "Linux kernel"],
+  },
+  {
     id: "cloudflare",
     company: "Cloudflare",
     location: "Austin, TX",
@@ -105,7 +117,7 @@ export const experience: Experience[] = [
     company: "Columbia University",
     location: "New York City, NY",
     role: "Graduate Student Researcher · Software Systems Lab",
-    dates: "Jan 2026 – Present",
+    dates: "Jan 2026 – Dec 2026",
     sprite: "tux",
     summary:
       "Fast container forking in a custom Linux kernel + Kata Containers; extending it to ARM CCA confidential-compute Realms.",

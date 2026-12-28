@@ -17,8 +17,9 @@ export default function Home() {
             </h1>
             <p className="mt-4 max-w-[56ch] text-[16px] leading-[1.65] text-[var(--prose)]">
               {profile.blurb} M.S. in Computer Science from{" "}
-              <span className="text-[var(--ink)] font-medium">Columbia University</span>, working on
-              Linux kernel systems, confidential computing, and ML inference efficiency.
+              <span className="text-[var(--ink)] font-medium">Columbia University</span>, starting
+              Jan 4 at <span className="text-[var(--ink)] font-medium">Cloudflare</span> as a
+              Systems Engineer on the Performance / MAPS team.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13.5px] text-[var(--muted)]">
               <a
