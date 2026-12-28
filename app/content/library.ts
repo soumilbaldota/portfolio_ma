@@ -130,7 +130,7 @@ export const experience: Experience[] = [
     id: "maximl",
     company: "Maximl Labs",
     location: "Bengaluru, India",
-    role: "Software Engineer (Intern → Full-time)",
+    role: "Software Engineer",
     headline: "Software Engineer @ Maximl Labs",
     subtitle: "Intern → Full-time · Bengaluru, India",
     dates: "Jun 2023 – Jul 2025",
