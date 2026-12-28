@@ -60,7 +60,7 @@ a {
 }
 
 .font-display {
-  font-family: var(--font-display), "Space Grotesk", system-ui, sans-serif;
+  font-family: var(--font-body), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .font-mono-ui {
@@ -75,7 +75,7 @@ a {
 }
 
 .blog-prose h2 {
-  font-family: var(--font-display), "Space Grotesk", system-ui, sans-serif;
+  font-family: var(--font-body), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 1.35rem;
   font-weight: 600;
   letter-spacing: -0.015em;

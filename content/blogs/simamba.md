@@ -1,4 +1,4 @@
-**Ansen Shia**, **David Zhang**, and I wanted to answer a simple question about state space models: if Mamba uses a trapezoid-style update to move its recurrent state forward, what happens if we swap in a higher-order Simpson-style update instead?
+[**Ansen Shia**](https://www.linkedin.com/in/ansen-shia/), [**David Zhang**](https://www.linkedin.com/in/dwzhang0/), and I wanted to answer a simple question about state space models: if Mamba uses a trapezoid-style update to move its recurrent state forward, what happens if we swap in a higher-order Simpson-style update instead?
 
 We built **Simamba** ([simamba](https://github.com/hpmls26/simamba)) to test it on 10M-parameter language models trained on SlimPajama using a single Tesla V100. The short answer: it trained stably once we tamed the gradients, but it didn't beat Mamba-2 or our matched trapezoid baseline.
 
