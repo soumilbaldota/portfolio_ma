@@ -20,6 +20,8 @@ function scopeCss(css: string, scope: string): string {
     let i = 0;
     const n = text.length;
     while (i < n) {
+      while (i < n && /\s/.test(text[i])) i++;
+      if (i >= n) break;
       if (text[i] === "@") {
         const b = text.indexOf("{", i);
         if (b === -1) {
@@ -35,7 +37,7 @@ function scopeCss(css: string, scope: string): string {
           j++;
         }
         const inner = text.slice(b + 1, j - 1);
-        out += header + (header.startsWith("@media") ? prefixBlock(inner) : inner) + "}";
+        out += `${header}\n${header.startsWith("@media") ? prefixBlock(inner) : inner}}\n`;
         i = j;
         continue;
       }
