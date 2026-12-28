@@ -104,14 +104,14 @@ export default function Home() {
           <div className="space-y-7">
             {experience.map((job) => (
               <div key={job.id} className="flex items-start gap-3.5">
-                <div className="w-10 h-[22px] flex items-center justify-center shrink-0">
+                <div className="w-12 h-[24px] flex items-center justify-center shrink-0">
                   {job.logo && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={job.logo}
                       alt={`${job.company} logo`}
                       className={`object-contain ${
-                        job.logoWide ? "h-[8px] w-auto max-w-[40px]" : "h-[18px] w-[18px]"
+                        job.logoWide ? "h-[9px] w-auto max-w-[46px]" : "h-[21px] w-[21px]"
                       } ${job.logoInvertDark ? "logo-invert" : "logo-blue-pop"}`}
                     />
                   )}
@@ -142,13 +142,13 @@ export default function Home() {
           <div className="space-y-6">
             {education.map((edu) => (
               <div key={edu.school} className="flex items-start gap-3.5">
-                <div className="w-10 h-[22px] flex items-center justify-center shrink-0">
+                <div className="w-12 h-[24px] flex items-center justify-center shrink-0">
                   {edu.logo && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={edu.logo}
                       alt={`${edu.school} logo`}
-                      className="h-[18px] w-[18px] object-contain logo-blue-pop"
+                      className="h-[21px] w-[21px] object-contain logo-blue-pop"
                     />
                   )}
                 </div>
