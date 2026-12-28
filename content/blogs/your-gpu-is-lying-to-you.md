@@ -8,15 +8,17 @@ Every few months, a new benchmark or custom-chip paper claims a huge energy win 
 
 LLM inference has two very different phases. **Prefill** processes all prompt tokens in parallel, which keeps GPU matrix units busy. **Decode** generates one token at a time per request, and to produce that single token, every layer still has to stream its weights (and the KV cache) from off-chip memory.
 
-The roofline model captures this with **arithmetic (operational) intensity**: how many floating-point operations you do per byte read from memory. For a dense linear layer with weights stored at $b_w$ bytes each and a batch of $B$ tokens, you do roughly $2BW$ FLOPs while reading $b_w W$ bytes of weights:
+The roofline model captures this with **arithmetic (operational) intensity**: how many floating-point operations you do per byte read from memory. For a dense linear layer with weights stored at `b_w` bytes each and a batch of `B` tokens, you do roughly `2BW` FLOPs while reading `b_w · W` bytes of weights:
 
-$$I_{\text{weights}} \approx \frac{2B}{b_w} \text{ FLOPs/byte}$$
+```text
+I_weights ≈ 2B / b_w  FLOPs/byte
+```
 
-That works out to roughly **$B$ FLOPs/byte** in BF16 ($b_w = 2$), **$2B$** in FP8 ($b_w = 1$), and **$4B$** in INT4 ($b_w = 0.5$).
+That works out to roughly **`B` FLOPs/byte** in BF16 (`b_w = 2`), **`2B`** in FP8 (`b_w = 1`), and **`4B`** in INT4 (`b_w = 0.5`).
 
 Every GPU has a crossover point called the **ridge point** (peak compute divided by memory bandwidth). For BF16 on an RTX A6000, that ridge sits around **200 FLOPs/byte**, and it's even higher on the L40 and L40S. At batch size 1, decode sits far below that ridge: tensor cores spend most of their time waiting for weights to arrive from GDDR6 while the board still burns static and memory power.
 
-That's the exact reason we built the experiment around **batching** alongside precision and GPU choice. Raising $B$ scales arithmetic intensity linearly without reading the weights any extra times, while lower precision shrinks $b_w$ so each byte carries more useful work.
+That's the exact reason we built the experiment around **batching** alongside precision and GPU choice. Raising `B` scales arithmetic intensity linearly without reading the weights any extra times, while lower precision shrinks `b_w` so each byte carries more useful work.
 
 ---
 

@@ -12,9 +12,11 @@ In simplified continuous time, an SSM layer updates a recurrent state `h(t)` dri
 - **Trapezoid** averages the two endpoints.
 - **Simpson's rule** adds midpoint/curvature information, which gives a higher-order approximation for smooth functions.
 
-In our Mamba-3-style SISO path, the state matrix is driven by token-dependent outer products $v_t k_t^T$. To keep the recurrence strictly causal (no peeking at future tokens), Simamba builds a learned **width-3 history-only correction** with coefficients $\gamma_{0,t}$, $\gamma_{1,t}$, and a **negative lag-2 term** $\gamma_{2,t}$:
+In our Mamba-3-style SISO path, the state matrix is driven by token-dependent outer products `v_t · k_tᵀ`. To keep the recurrence strictly causal (no peeking at future tokens), Simamba builds a learned **width-3 history-only correction** with coefficients `γ₀,ₜ`, `γ₁,ₜ`, and a **negative lag-2 term** `γ₂,ₜ`:
 
-$$H_t = \alpha_t H_{t-1} + \gamma_{0,t}(v_t k_t^T) + \gamma_{1,t}(v_{t-1} k_{t-1}^T) + \gamma_{2,t}(v_{t-2} k_{t-2}^T)$$
+```text
+H_t = α_t · H_{t-1} + γ_{0,t}(v_t · k_tᵀ) + γ_{1,t}(v_{t-1} · k_{t-1}ᵀ) + γ_{2,t}(v_{t-2} · k_{t-2}ᵀ)
+```
 
 To isolate discretization cleanly (instead of only comparing against stock Mamba-2, which also adds a causal local convolution), we built a **matched trapezoid baseline** with the exact same projections, rotary state, biases, skip path, and output head.
 
