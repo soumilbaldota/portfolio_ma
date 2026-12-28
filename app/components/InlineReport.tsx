@@ -123,7 +123,24 @@ export function InlineReport({ src, label }: InlineReportProps) {
             `\nhtml.dark .inline-report-root .matrix th { background: #232320; color: #a1a098; border-color: #2a2a26; }` +
             `\nhtml.dark .inline-report-root .matrix td { border-color: #2a2a26; }` +
             `\nhtml.dark .inline-report-root .info-dot { background: #232320; border-color: #3f3f3a; color: #a1a098; }` +
-            `\nhtml.dark .inline-report-root .zone-label, html.dark .inline-report-root .zone-sub { fill: #f1f5f9; }`;
+            `\nhtml.dark .inline-report-root .zone-label, html.dark .inline-report-root .zone-sub { fill: #f1f5f9; }` +
+            `\nhtml.dark .inline-report-root article.card p, html.dark .inline-report-root article.card ul, html.dark .inline-report-root article.card ol { color: #d6d5ce; }` +
+            `\nhtml.dark .inline-report-root article.card code { background: #262623; color: #e6e5de; }` +
+            `\nhtml.dark .inline-report-root .stage { background: #1c222a; border-color: #2f3a47; }` +
+            `\nhtml.dark .inline-report-root .sbox { background: #20201d; border-color: #2e2e2a; }` +
+            `\nhtml.dark .inline-report-root .sbox ul { color: #d6d5ce; }` +
+            `\nhtml.dark .inline-report-root .realm { color: #60a5fa; }` +
+            `\nhtml.dark .inline-report-root .ns { color: #fb923c; }` +
+            `\nhtml.dark .inline-report-root .fig { background-color: #16171a; background-image: radial-gradient(rgba(226, 232, 240, 0.08) 1px, transparent 1.2px); border-color: #2f333b; }` +
+            `\nhtml.dark .inline-report-root .fig svg { color: #e2e8f0; }` +
+            `\nhtml.dark .inline-report-root .fig svg text { stroke: #16171a; }` +
+            `\nhtml.dark .inline-report-root .fig svg .rk[data-solid] { fill: #16171a; }` +
+            `\nhtml.dark .inline-report-root .fig svg .mut, html.dark .inline-report-root .fig svg .c-mut { color: #94a3b8; }` +
+            `\nhtml.dark .inline-report-root .fig svg .c-realm { color: #60a5fa; }` +
+            `\nhtml.dark .inline-report-root .fig svg .c-ns { color: #fb923c; }` +
+            `\nhtml.dark .inline-report-root #ah path { stroke: #e2e8f0; }` +
+            `\nhtml.dark .inline-report-root figcaption { color: #a1a098; }` +
+            `\nhtml.dark .inline-report-root figcaption b { color: #f3f2ed; }`;
           document.head.appendChild(styleEl);
         }
 
