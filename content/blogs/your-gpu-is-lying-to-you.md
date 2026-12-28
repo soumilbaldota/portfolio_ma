@@ -1,6 +1,6 @@
 Every few months, a new benchmark or custom-chip paper claims a huge energy win for LLM inference. Most of the time, it's hard to tell what actually caused the gain. One run changes the hardware, quantization, and batch size all at once. Another estimates GPU power from rated TDP instead of measuring the board. One paper measures a single chip; another measures the whole rack.
 
-[**Ansen Shia**](https://www.linkedin.com/in/ansen-shia/) and I wanted to stop guessing and isolate each lever properly. So we ran some tests, a LOT of tests! All the code, configs, and raw logs live in [jpt](https://github.com/soumilbaldota/jpt).
+**Ansen Shia** and I wanted to stop guessing and isolate each lever properly. So we ran some tests, a LOT of tests! All the code, configs, and raw logs live in [jpt](https://github.com/soumilbaldota/jpt).
 
 ---
 
