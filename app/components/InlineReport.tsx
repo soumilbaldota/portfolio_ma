@@ -102,7 +102,28 @@ export function InlineReport({ src, label }: InlineReportProps) {
             scopeCss(styles, ".inline-report-root") +
             `\n.inline-report-root .container, .inline-report-root .page { max-width: 100%; padding: 0; }` +
             `\n.inline-report-root header, .inline-report-root footer { display: none; }` +
-            `\n.inline-report-root { color: #1e293b; border-radius: 16px; }`;
+            `\n.inline-report-root { background: transparent; border-radius: 16px; }` +
+            `\nhtml.dark .inline-report-root {
+              --bg: #111110;
+              --card: #1a1a18;
+              --surface: #1a1a18;
+              --stage-bg: #1e293b;
+              --mouth-bg: #1e293b;
+              --ink: #f3f2ed;
+              --muted: #a1a098;
+              --border: #2a2a26;
+              --shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+            }` +
+            `\nhtml.dark .inline-report-root .tabs { background: #232320; border-color: #2a2a26; }` +
+            `\nhtml.dark .inline-report-root .tabs button { color: #a1a098; }` +
+            `\nhtml.dark .inline-report-root .tabs button.active { background: #1a1a18; color: #f3f2ed; }` +
+            `\nhtml.dark .inline-report-root select { background: #232320; color: #f3f2ed; border-color: #2a2a26; }` +
+            `\nhtml.dark .inline-report-root .why-chip, html.dark .inline-report-root .chip, html.dark .inline-report-root .clip { background: #232320; border-color: #2a2a26; color: #e6e5de; }` +
+            `\nhtml.dark .inline-report-root .clip p { color: #d6d5ce; }` +
+            `\nhtml.dark .inline-report-root .matrix th { background: #232320; color: #a1a098; border-color: #2a2a26; }` +
+            `\nhtml.dark .inline-report-root .matrix td { border-color: #2a2a26; }` +
+            `\nhtml.dark .inline-report-root .info-dot { background: #232320; border-color: #3f3f3a; color: #a1a098; }` +
+            `\nhtml.dark .inline-report-root .zone-label, html.dark .inline-report-root .zone-sub { fill: #f1f5f9; }`;
           document.head.appendChild(styleEl);
         }
 
