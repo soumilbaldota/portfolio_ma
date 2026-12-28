@@ -119,15 +119,15 @@ export default function Home() {
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-4">
                     <h3 className="text-[15.5px] font-semibold text-[var(--ink)] leading-snug">
-                      {job.headline}
+                      {job.company}
                     </h3>
                     <span className="font-mono-ui text-[12px] text-[var(--faint)] shrink-0">
                       {job.dates}
                     </span>
                   </div>
-                  <p className="text-[14.5px] leading-[1.6] text-[var(--prose)] mt-1">
-                    {job.summary}
-                  </p>
+                  <div className="text-[14px] text-[var(--muted)] mt-0.5">
+                    {job.role}
+                  </div>
                 </div>
               </div>
             ))}
