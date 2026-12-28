@@ -88,6 +88,19 @@ export const experience: Experience[] = [
     tech: ["Rust", "eBPF", "C", "Linux kernel"],
   },
   {
+    id: "columbia_ta",
+    company: "Columbia University",
+    location: "New York City, NY",
+    role: "Teaching Assistant · Operating Systems (Prof. Jason Nieh)",
+    dates: "Sep 2026 – Dec 2026",
+    sprite: "tux",
+    logo: "/logos/clean/columbia.png",
+    summary:
+      "Teaching Assistant for Operating Systems under Prof. Jason Nieh.",
+    bullets: [],
+    tech: ["C", "Linux kernel", "Operating Systems"],
+  },
+  {
     id: "cloudflare",
     company: "Cloudflare",
     location: "Austin, TX",
