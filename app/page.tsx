@@ -103,30 +103,34 @@ export default function Home() {
           </h2>
           <div className="space-y-8">
             {experience.map((job) => (
-              <div key={job.id} className="grid sm:grid-cols-[150px_1fr] gap-1 sm:gap-6">
+              <div key={job.id} className="grid sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6">
                 <div className="font-mono-ui text-[12px] text-[var(--faint)] pt-0.5">
                   {job.dates}
                 </div>
-                <div>
-                  <h3 className="flex items-center gap-2 text-[15.5px] font-semibold text-[var(--ink)]">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-10 h-[22px] flex items-center justify-center shrink-0">
                     {job.logo && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={job.logo}
                         alt={`${job.company} logo`}
-                        className={`object-contain shrink-0 ${
-                          job.logoWide ? "h-[11px] w-auto" : "h-[18px] w-[18px]"
+                        className={`object-contain ${
+                          job.logoWide ? "h-[8px] w-auto max-w-[40px]" : "h-[18px] w-[18px]"
                         } ${job.logoInvertDark ? "logo-invert" : "logo-blue-pop"}`}
                       />
                     )}
-                    <span>{job.company}</span>
-                  </h3>
-                  <div className="text-[13.5px] text-[var(--muted)] mt-0.5">
-                    {job.role} · {job.location}
                   </div>
-                  <p className="text-[14.5px] leading-[1.6] text-[var(--prose)] mt-2">
-                    {job.summary}
-                  </p>
+                  <div className="min-w-0">
+                    <h3 className="text-[15.5px] font-semibold text-[var(--ink)] leading-snug">
+                      {job.company}
+                    </h3>
+                    <div className="text-[13.5px] text-[var(--muted)] mt-0.5">
+                      {job.role} · {job.location}
+                    </div>
+                    <p className="text-[14.5px] leading-[1.6] text-[var(--prose)] mt-2">
+                      {job.summary}
+                    </p>
+                  </div>
                 </div>
               </div>
             ))}
@@ -140,28 +144,32 @@ export default function Home() {
           </h2>
           <div className="space-y-6">
             {education.map((edu) => (
-              <div key={edu.school} className="grid sm:grid-cols-[150px_1fr] gap-1 sm:gap-6">
+              <div key={edu.school} className="grid sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6">
                 <div className="font-mono-ui text-[12px] text-[var(--faint)] pt-0.5">
                   {edu.dates}
                 </div>
-                <div>
-                  <h3 className="flex items-center gap-2 text-[15.5px] font-semibold text-[var(--ink)]">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-10 h-[22px] flex items-center justify-center shrink-0">
                     {edu.logo && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={edu.logo}
                         alt={`${edu.school} logo`}
-                        className="h-[18px] w-[18px] object-contain shrink-0 logo-blue-pop"
+                        className="h-[18px] w-[18px] object-contain logo-blue-pop"
                       />
                     )}
-                    <span>{edu.school}</span>
-                  </h3>
-                  <div className="text-[14px] text-[var(--prose)] mt-0.5">
-                    {edu.degree} · {edu.gpa}
                   </div>
-                  {edu.note && (
-                    <div className="text-[13px] text-[var(--muted)] mt-0.5">{edu.note}</div>
-                  )}
+                  <div className="min-w-0">
+                    <h3 className="text-[15.5px] font-semibold text-[var(--ink)] leading-snug">
+                      {edu.school}
+                    </h3>
+                    <div className="text-[14px] text-[var(--prose)] mt-0.5">
+                      {edu.degree} · {edu.gpa}
+                    </div>
+                    {edu.note && (
+                      <div className="text-[13px] text-[var(--muted)] mt-0.5">{edu.note}</div>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
