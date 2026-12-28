@@ -6,7 +6,7 @@ Below a hardware crossover (the **ridge**, roughly 256 tokens on TPU v5e), loadi
 
 Instead, throughput collapsed well before 256 tokens.
 
-[**Radoslav Kolev**](https://www.linkedin.com/in/radoslavkolev1/), [**Innokentiy Kaurov**](https://www.linkedin.com/in/innokentiy-kaurov/), **Nikolaos Balassis**, and I traced it down with XProf and built **SnugTPU**, a three-layer fix for padding on TPUs.
+**Radoslav Kolev**, **Innokentiy Kaurov**, **Nikolaos Balassis**, and I traced it down with XProf and built **SnugTPU**, a three-layer fix for padding on TPUs.
 
 ---
 
