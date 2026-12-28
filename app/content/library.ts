@@ -182,7 +182,7 @@ export const experience: Experience[] = [
   },
   {
     id: "samsung",
-    company: "Samsung Research (PRISM)",
+    company: "Samsung Research",
     location: "Bengaluru, India",
     role: "Machine Learning Intern",
     dates: "Nov 2022 – Jun 2023",

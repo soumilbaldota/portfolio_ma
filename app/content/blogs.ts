@@ -84,7 +84,7 @@ export const blogs: BlogMeta[] = [
   },
   {
     slug: "fuck-nat-encrypted-ipv6-chat",
-    title: "Fuck NAT: Building My Own Encrypted Chat Over IPv6",
+    title: "F**k NAT: Building My Own Encrypted Chat Over IPv6",
     date: "Oct 26, 2020",
     file: "fuck-nat-encrypted-ipv6-chat.md",
   },
