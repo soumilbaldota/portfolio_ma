@@ -160,8 +160,8 @@ export function SuperforkArch() {
   }, []);
 
   return (
-    <figure className="sf-fig-wrap my-8">
-      <div className="sf-fig overflow-x-auto rounded-xl border border-[var(--hair)] p-3.5">
+    <figure className="sf-fig-wrap my-8 max-w-full min-w-0">
+      <div className="sf-fig max-w-full overflow-x-auto rounded-xl border border-[var(--hair)] p-3.5">
         <svg
           ref={svgRef}
           className="sf-sketch block w-full min-w-[700px] h-auto"

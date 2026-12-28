@@ -160,8 +160,8 @@ export function NatVsIpv6Diagram() {
   }, []);
 
   return (
-    <figure className="nv-fig-wrap my-8">
-      <div className="nv-fig overflow-x-auto rounded-xl border border-[var(--hair)] p-3.5">
+    <figure className="nv-fig-wrap my-8 max-w-full min-w-0">
+      <div className="nv-fig max-w-full overflow-x-auto rounded-xl border border-[var(--hair)] p-3.5">
         <svg
           ref={svgRef}
           className="nv-sketch block w-full min-w-[680px] h-auto"
