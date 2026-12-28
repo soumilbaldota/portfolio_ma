@@ -92,21 +92,6 @@ export const experience: Experience[] = [
     tech: ["Rust", "eBPF", "C", "Linux kernel"],
   },
   {
-    id: "columbia_ta",
-    company: "Columbia University",
-    location: "New York City, NY",
-    role: "Teaching Assistant · Operating Systems (Prof. Jason Nieh)",
-    headline: "OS Teaching Assistant @ Columbia University",
-    subtitle: "Prof. Jason Nieh · New York City, NY",
-    dates: "Sep 2026 – Dec 2026",
-    sprite: "tux",
-    logo: "/logos/clean/columbia.png",
-    summary:
-      "Teaching Assistant for Operating Systems under Prof. Jason Nieh.",
-    bullets: [],
-    tech: ["C", "Linux kernel", "Operating Systems"],
-  },
-  {
     id: "cloudflare",
     company: "Cloudflare",
     location: "Austin, TX",
@@ -139,31 +124,6 @@ export const experience: Experience[] = [
       "Grafana",
       "Terraform",
       "SaltStack",
-    ],
-  },
-  {
-    id: "columbia",
-    company: "Columbia University",
-    location: "New York City, NY",
-    role: "Graduate Student Researcher · Software Systems Lab",
-    headline: "Graduate Student Researcher @ Columbia University",
-    subtitle: "Software Systems Lab · New York City, NY",
-    dates: "Jan 2026 – Present",
-    sprite: "tux",
-    logo: "/logos/clean/columbia.png",
-    summary:
-      "Fast container forking in a custom Linux kernel + Kata Containers; extending it to ARM CCA confidential-compute Realms.",
-    bullets: [
-      "Built container forking mechanisms inside a custom Linux kernel and Kata Containers by adding a multi-threaded fork syscall that replicates file descriptors, stack, and heap memory using copy-on-write; measured fork latency with custom eBPF hooks.",
-      "Currently building Realm forking for ARM CCA (Confidential Compute Architecture) atop a custom RMM (Realm Management Monitor) stack, extending the fork mechanism to confidential-compute Realms.",
-    ],
-    tech: [
-      "Linux kernel",
-      "Kata Containers",
-      "eBPF",
-      "ARM CCA",
-      "CoW memory",
-      "C",
     ],
   },
   {
