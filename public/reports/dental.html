@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dental Data Analysis — Tooth Heatmap</title>
+  <style>
+    :root {
+      --bg: #f3f6f9;
+      --card: #ffffff;
+      --mouth-bg: #dbeaf2;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #c53030;
+      --shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 26px 20px 56px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3.6vw, 34px);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .header-meta {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-num {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+
+    /* Subtle hover-only info badge */
+    .info-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 700;
+      font-style: italic;
+      font-family: Georgia, serif;
+      cursor: help;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .info-dot:hover {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .sub-toggle {
+      display: inline-flex;
+      background: #eef2f6;
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+
+    .sub-toggle[hidden] {
+      display: none;
+    }
+
+    .sub-btn {
+      border: 0;
+      background: transparent;
+      color: #475569;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .sub-btn.active {
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    .diff-compare {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .diff-compare[hidden] {
+      display: none;
+    }
+
+    .diff-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .diff-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+
+    .diff-label {
+      width: 125px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .diff-bars {
+      flex: 1;
+      display: grid;
+      gap: 2px;
+    }
+
+    .diff-bar {
+      height: 5px;
+      border-radius: 999px;
+    }
+
+    .diff-legend {
+      display: flex;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .tab-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .tab-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .mouth-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 22px;
+      align-items: center;
+    }
+
+    @media (max-width: 860px) {
+      .mouth-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mouth-canvas {
+      background: radial-gradient(circle at 50% 45%, #e5f1f7 0%, var(--mouth-bg) 100%);
+      border: 1px solid #c9dce7;
+      border-radius: 16px;
+      padding: 12px 10px 14px;
+    }
+
+    .mouth-canvas svg {
+      width: 100%;
+      max-width: 520px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .tooth-crown {
+      cursor: pointer;
+      transition: fill 0.28s ease, stroke-width 0.12s ease;
+    }
+
+    .tooth-group:hover .tooth-crown {
+      stroke-width: 2.3 !important;
+      filter: brightness(0.97);
+    }
+
+    .tooth-groove {
+      pointer-events: none;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.28s ease;
+    }
+
+    .region-label {
+      font-size: 11px;
+      font-weight: 600;
+      fill: #4f6473;
+      pointer-events: none;
+    }
+
+    .jaw-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      fill: #6c808f;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .legend-bar {
+      width: 180px;
+      height: 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(100, 116, 139, 0.35);
+      background: linear-gradient(90deg, #faf6ef 0%, #f9d9b4 28%, #f39a55 56%, #dc4d2b 82%, #8e1313 100%);
+    }
+
+    .side-panel h3 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .top-list li {
+      margin-bottom: 12px;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .top-name {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .top-val {
+      font-weight: 700;
+      color: #475569;
+      white-space: nowrap;
+      font-size: 12.5px;
+    }
+
+    .bar-track {
+      height: 9px;
+      background: #eef2f6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .diag-row {
+      margin-bottom: 10px;
+      cursor: default;
+    }
+
+    .diag-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .age-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .age-table th, .age-table td {
+      padding: 7px 5px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .age-table th:first-child, .age-table td:first-child {
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .heat-cell {
+      border-radius: 6px;
+      font-weight: 700;
+      padding: 5px 4px;
+      display: inline-block;
+      min-width: 48px;
+      font-size: 12px;
+    }
+
+    .med-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.96);
+      color: #f8fafc;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transition: opacity 0.1s ease;
+      z-index: 200;
+      max-width: 260px;
+    }
+
+    .tooltip strong {
+      color: #fff;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Dental Data Analysis</h1>
+        <div class="header-meta" id="hdr-meta">Jan 2017 – Feb 2022</div>
+      </div>
+    </header>
+
+    <section class="stats-strip" id="stats-strip"></section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title-wrap">
+          <h2 id="hm-heading">Tooth Heatmap</h2>
+          <span class="info-dot" id="hm-info-dot">i</span>
+        </div>
+      </div>
+
+      <div class="tabs-bar">
+        <div class="tabs" id="hm-tabs"></div>
+        <div class="sub-toggle" id="notes-subtoggle" hidden>
+          <button class="sub-btn active" data-sub="exam_notes">Seen in Exam</button>
+          <button class="sub-btn" data-sub="diag_notes">Named in Diagnosis</button>
+        </div>
+      </div>
+
+      <div class="mouth-layout">
+        <div class="mouth-canvas">
+          <svg id="dental-svg" viewBox="0 0 580 560" aria-label="Anatomical adult tooth heatmap"></svg>
+          <div class="legend">
+            <span>Low</span>
+            <div class="legend-bar"></div>
+            <span id="leg-max">Max</span>
+          </div>
+        </div>
+
+        <div class="side-panel">
+          <h3>
+            <span>Most Affected Teeth</span>
+            <span class="info-dot" data-tip="Hover any tooth on the mouth map for its exact count and percentage share.">i</span>
+          </h3>
+          <ul class="top-list" id="top-teeth-list"></ul>
+          <div class="diff-compare" id="diff-compare" hidden>
+            <div class="diff-title">Exam vs. Diagnosis</div>
+            <div class="diff-legend">
+              <span><span class="dot" style="background:#2b6cb0;"></span>Seen in Exam</span>
+              <span><span class="dot" style="background:#c53030;"></span>Named in Diagnosis</span>
+            </div>
+            <div id="diff-rows"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <h2>Visits Over Time</h2>
+            <span class="info-dot" data-tip="Monthly hospital visits from Jan 2017 to Feb 2022. Visits dropped 58% from 2019 (16,926) to 2020 (7,131), hitting 42 visits in April 2020.">i</span>
+          </div>
+        </div>
+        <svg id="timeline-svg" viewBox="0 0 500 225" style="width:100%;height:auto;"></svg>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <h2>Top Diagnoses</h2>
+            <span class="info-dot" data-tip="Counted across all 82,832 visits. Hover a bar to see average patient age.">i</span>
+          </div>
+        </div>
+        <div id="diag-bars"></div>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <h2>Common Diagnosis Combos</h2>
+            <span class="info-dot" data-tip="Shows which diagnoses appear together most often in the same visit.">i</span>
+          </div>
+        </div>
+        <svg id="upset-svg" viewBox="0 0 490 250" style="width:100%;height:auto;"></svg>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <h2>Dental History</h2>
+            <span class="info-dot" data-tip="Counts of visits with a recorded previous visit, filling, or cleaning.">i</span>
+          </div>
+        </div>
+        <svg id="history-svg" viewBox="0 0 460 230" style="width:100%;height:auto;"></svg>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <h2>Problems by Age Group</h2>
+            <span class="info-dot" data-tip="Share of visits in each age group with each diagnosis.">i</span>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="age-table" id="age-table"></table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <h2>Diabetes &amp; High Blood Pressure</h2>
+            <span class="info-dot" data-tip="Among visits with a listed diagnosis. Note: patients with diabetes and high blood pressure tend to be older, so age also drives part of this gap.">i</span>
+          </div>
+        </div>
+        <div class="med-legend">
+          <span><span class="dot" style="background:#c53030;"></span>Gum Disease</span>
+          <span><span class="dot" style="background:#2b6cb0;"></span>Missing Teeth</span>
+        </div>
+        <svg id="med-svg" viewBox="0 0 460 220" style="width:100%;height:auto;"></svg>
+      </section>
+    </div>
+
+    <footer>
+      Built from <code>dental_data.tar.gz</code>
+    </footer>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+window.DENTAL_DATA = {"summary": {"total_visits": 82832, "unique_patients": 79729, "date_start": "Jan 2017", "date_end": "Feb 2022", "avg_age": 33.9, "structured_fracture_visits": 4868, "structured_fracture_teeth": 6732}, "heatmaps": {"fractures": {"title": "Broken Teeth", "source": "Structured tooth list inside ClinicalExaminationResult", "note": "Upper front teeth take the most hits by far.", "unit": "visits", "counts": {"11": 1906, "12": 415, "13": 66, "14": 60, "15": 74, "16": 153, "17": 52, "18": 23, "21": 1883, "22": 326, "23": 42, "24": 36, "25": 55, "26": 155, "27": 63, "28": 26, "31": 156, "32": 60, "33": 33, "34": 21, "35": 52, "36": 173, "37": 78, "38": 24, "41": 176, "42": 96, "43": 38, "44": 21, "45": 57, "46": 171, "47": 65, "48": 37}, "total": 6593}, "caries": {"title": "Cavities", "source": "Keyword match near 'DC', 'caries', or 'decay' in doctor notes", "note": "Back chewing molars trap food and get the most cavities.", "unit": "visit mentions", "counts": {"11": 191, "12": 190, "13": 206, "14": 479, "15": 667, "16": 2674, "17": 1856, "18": 1089, "21": 182, "22": 169, "23": 216, "24": 462, "25": 612, "26": 2455, "27": 1878, "28": 1242, "31": 53, "32": 62, "33": 86, "34": 251, "35": 564, "36": 3110, "37": 2470, "38": 1271, "41": 62, "42": 82, "43": 101, "44": 222, "45": 543, "46": 3037, "47": 2543, "48": 1206}, "total": 30231}, "mobility": {"title": "Loose Teeth", "source": "Keyword match near 'mobility' or 'mobile' in doctor notes", "note": "Small lower front teeth get loose most often.", "unit": "visit mentions", "counts": {"11": 258, "12": 203, "13": 123, "14": 126, "15": 130, "16": 161, "17": 163, "18": 83, "21": 238, "22": 196, "23": 135, "24": 117, "25": 116, "26": 166, "27": 136, "28": 82, "31": 664, "32": 575, "33": 212, "34": 152, "35": 136, "36": 180, "37": 200, "38": 120, "41": 680, "42": 577, "43": 204, "44": 121, "45": 119, "46": 177, "47": 180, "48": 90}, "total": 6820}, "rct": {"title": "Root Canals", "source": "Keyword match near 'RCT' or 'root canal' in doctor notes", "note": "Mostly back first molars and upper front teeth.", "unit": "visit mentions", "counts": {"11": 130, "12": 54, "13": 24, "14": 46, "15": 58, "16": 131, "17": 43, "18": 1, "21": 127, "22": 41, "23": 24, "24": 27, "25": 53, "26": 115, "27": 53, "28": 3, "31": 28, "32": 11, "33": 6, "34": 12, "35": 33, "36": 179, "37": 101, "38": 11, "41": 16, "42": 8, "43": 7, "44": 9, "45": 35, "46": 213, "47": 111, "48": 10}, "total": 1720}, "impacted": {"title": "Wisdom / Stuck", "source": "Keyword match near 'impacted' or 'erupting' in doctor notes", "note": "Almost all lower wisdom teeth.", "unit": "visit mentions", "counts": {"11": 114, "12": 51, "13": 105, "14": 58, "15": 29, "16": 14, "17": 30, "18": 214, "21": 117, "22": 44, "23": 100, "24": 41, "25": 32, "26": 25, "27": 31, "28": 187, "31": 72, "32": 56, "33": 72, "34": 66, "35": 35, "36": 46, "37": 67, "38": 972, "41": 83, "42": 51, "43": 69, "44": 55, "45": 44, "46": 47, "47": 74, "48": 935}, "total": 3936}, "wear": {"title": "Wear / Grinding", "source": "Keyword match near 'abrasion', 'attrition', or 'erosion' in notes", "note": "Side teeth and premolars wear down most.", "unit": "visit mentions", "counts": {"11": 166, "12": 80, "13": 260, "14": 625, "15": 504, "16": 748, "17": 152, "18": 25, "21": 214, "22": 197, "23": 507, "24": 625, "25": 419, "26": 572, "27": 121, "28": 27, "31": 306, "32": 241, "33": 219, "34": 405, "35": 333, "36": 530, "37": 184, "38": 35, "41": 304, "42": 223, "43": 237, "44": 638, "45": 547, "46": 630, "47": 186, "48": 37}, "total": 10297}, "root_stump": {"title": "Leftover Roots", "source": "Keyword match near 'root stump' or 'RS' in doctor notes", "note": "Cavities left so long only the root stays behind.", "unit": "visit mentions", "counts": {"11": 46, "12": 60, "13": 90, "14": 152, "15": 192, "16": 239, "17": 174, "18": 104, "21": 53, "22": 66, "23": 97, "24": 170, "25": 181, "26": 261, "27": 190, "28": 97, "31": 21, "32": 23, "33": 35, "34": 85, "35": 102, "36": 243, "37": 152, "38": 95, "41": 19, "42": 25, "43": 34, "44": 68, "45": 106, "46": 241, "47": 129, "48": 81}, "total": 3631}, "diag_notes": {"title": "All Diagnosis Notes", "source": "All tooth numbers inside DiagnosisOtherResult (deduped per visit)", "note": "First chewing molars lead overall diagnosis notes.", "unit": "visit mentions", "counts": {"11": 2721, "12": 1232, "13": 934, "14": 1549, "15": 1902, "16": 5220, "17": 3166, "18": 1773, "21": 2747, "22": 1127, "23": 1073, "24": 1544, "25": 1693, "26": 4872, "27": 3223, "28": 1945, "31": 3605, "32": 2417, "33": 1254, "34": 944, "35": 1487, "36": 6263, "37": 4548, "38": 3153, "41": 3593, "42": 2412, "43": 1241, "44": 1035, "45": 1623, "46": 6206, "47": 4569, "48": 3026}, "total": 84097}, "exam_notes": {"title": "All Exam Notes", "source": "All tooth numbers inside ClinicalExaminationOtherResult (deduped per visit)", "note": "First molars lead exam notes, followed by upper front teeth.", "unit": "visit mentions", "counts": {"11": 4551, "12": 2683, "13": 2009, "14": 2469, "15": 2621, "16": 4999, "17": 2608, "18": 1592, "21": 4651, "22": 2712, "23": 2337, "24": 2539, "25": 2414, "26": 4840, "27": 2725, "28": 1978, "31": 3634, "32": 3227, "33": 1766, "34": 1840, "35": 2250, "36": 6318, "37": 4045, "38": 2706, "41": 3618, "42": 2938, "43": 1818, "44": 2033, "45": 2520, "46": 6475, "47": 4110, "48": 2640}, "total": 99666}}, "yearly_visits": [{"year": 2017, "count": 28082}, {"year": 2018, "count": 18279}, {"year": 2019, "count": 16926}, {"year": 2020, "count": 7131}, {"year": 2021, "count": 10549}, {"year": 2022, "count": 1865}], "monthly_visits": [{"month": "2017-01", "count": 4447}, {"month": "2017-02", "count": 4697}, {"month": "2017-03", "count": 5080}, {"month": "2017-04", "count": 2609}, {"month": "2017-05", "count": 1533}, {"month": "2017-06", "count": 1369}, {"month": "2017-07", "count": 1677}, {"month": "2017-08", "count": 1377}, {"month": "2017-09", "count": 1236}, {"month": "2017-10", "count": 1134}, {"month": "2017-11", "count": 1285}, {"month": "2017-12", "count": 1638}, {"month": "2018-01", "count": 1444}, {"month": "2018-02", "count": 1722}, {"month": "2018-03", "count": 1638}, {"month": "2018-04", "count": 1454}, {"month": "2018-05", "count": 1823}, {"month": "2018-06", "count": 1577}, {"month": "2018-07", "count": 1606}, {"month": "2018-08", "count": 1565}, {"month": "2018-09", "count": 1535}, {"month": "2018-10", "count": 1238}, {"month": "2018-11", "count": 1192}, {"month": "2018-12", "count": 1485}, {"month": "2019-01", "count": 1496}, {"month": "2019-02", "count": 1544}, {"month": "2019-03", "count": 1501}, {"month": "2019-04", "count": 1479}, {"month": "2019-05", "count": 1590}, {"month": "2019-06", "count": 1273}, {"month": "2019-07", "count": 1564}, {"month": "2019-08", "count": 1435}, {"month": "2019-09", "count": 1497}, {"month": "2019-10", "count": 1080}, {"month": "2019-11", "count": 1311}, {"month": "2019-12", "count": 1156}, {"month": "2020-01", "count": 1253}, {"month": "2020-02", "count": 1375}, {"month": "2020-03", "count": 850}, {"month": "2020-04", "count": 42}, {"month": "2020-05", "count": 168}, {"month": "2020-06", "count": 191}, {"month": "2020-07", "count": 216}, {"month": "2020-08", "count": 337}, {"month": "2020-09", "count": 520}, {"month": "2020-10", "count": 710}, {"month": "2020-11", "count": 602}, {"month": "2020-12", "count": 867}, {"month": "2021-01", "count": 829}, {"month": "2021-02", "count": 1100}, {"month": "2021-03", "count": 1245}, {"month": "2021-04", "count": 720}, {"month": "2021-05", "count": 209}, {"month": "2021-06", "count": 453}, {"month": "2021-07", "count": 1007}, {"month": "2021-08", "count": 1097}, {"month": "2021-09", "count": 1040}, {"month": "2021-10", "count": 1059}, {"month": "2021-11", "count": 649}, {"month": "2021-12", "count": 1141}, {"month": "2022-01", "count": 837}, {"month": "2022-02", "count": 1028}], "covid_counts": {"Pre": 63287, "During": 17680, "Post": 1865}, "age_breakdown": [{"group": "0\u201312", "visits": 8545, "pct": {"DC": 55.6, "Gingivitis": 45.2, "Periodontitis": 2.0, "Edentulous": 0.6, "Pulptis": 9.4, "Malocclusion": 1.6, "Fracture": 1.1}}, {"group": "13\u201319", "visits": 6715, "pct": {"DC": 48.9, "Gingivitis": 58.2, "Periodontitis": 10.0, "Edentulous": 4.3, "Pulptis": 2.9, "Malocclusion": 11.0, "Fracture": 4.8}}, {"group": "20\u201339", "visits": 38603, "pct": {"DC": 61.4, "Gingivitis": 51.2, "Periodontitis": 21.8, "Edentulous": 16.7, "Pulptis": 4.6, "Malocclusion": 5.1, "Fracture": 3.6}}, {"group": "40\u201359", "visits": 20892, "pct": {"DC": 59.8, "Gingivitis": 24.4, "Periodontitis": 48.4, "Edentulous": 42.8, "Pulptis": 5.1, "Malocclusion": 0.5, "Fracture": 3.1}}, {"group": "60+", "visits": 8077, "pct": {"DC": 44.6, "Gingivitis": 8.3, "Periodontitis": 61.4, "Edentulous": 52.6, "Pulptis": 3.7, "Malocclusion": 0.1, "Fracture": 3.2}}], "med_compare": [{"group": "Diabetes", "patients": 2565, "Periodontitis": 66.0, "Edentulous": 57.5}, {"group": "High Blood Pressure", "patients": 1748, "Periodontitis": 64.1, "Edentulous": 57.4}, {"group": "No Listed Condition", "patients": 60087, "Periodontitis": 31.4, "Edentulous": 25.4}], "top_diagnoses": [{"code": "DC", "label": "Cavities", "count": 47822, "avg_age": 33.5}, {"code": "Gingivitis", "label": "Swollen Gums", "count": 33302, "avg_age": 27.7}, {"code": "Periodontitis", "label": "Gum Disease", "count": 24345, "avg_age": 44.8}, {"code": "Edentulous", "label": "Missing Teeth", "count": 19975, "avg_age": 46.3}, {"code": "Pulptis", "label": "Deep Toothache", "count": 4136, "avg_age": 31.7}, {"code": "Malocclusion", "label": "Crooked Bite", "count": 2955, "avg_age": 23.1}, {"code": "Fracture", "label": "Broken Tooth", "count": 2723, "avg_age": 34.4}], "diag_combos": [{"sets": ["Cavities", "Swollen Gums"], "count": 11066}, {"sets": ["Swollen Gums"], "count": 9095}, {"sets": ["Cavities"], "count": 7883}, {"sets": ["Cavities", "Gum Disease"], "count": 6174}, {"sets": ["Cavities", "Missing Teeth", "Gum Disease"], "count": 5435}, {"sets": ["Cavities", "Swollen Gums", "Gum Disease"], "count": 3472}, {"sets": ["Cavities", "Missing Teeth"], "count": 3166}, {"sets": ["Gum Disease"], "count": 2997}], "cc_combos": [{"sets": ["Pain"], "count": 11332}, {"sets": ["Decay"], "count": 5106}, {"sets": ["Cleaning"], "count": 1751}, {"sets": ["Missing"], "count": 1571}, {"sets": ["Look"], "count": 437}, {"sets": ["Decay", "Pain"], "count": 209}], "dental_history": [{"label": "Previous Visit", "count": 14602}, {"label": "Filling", "count": 8378}, {"label": "Cleaning", "count": 4112}]};
+  </script>
+  <script>
+    const D = window.DENTAL_DATA;
+    const svgNS = "http://www.w3.org/2000/svg";
+    const tooltip = document.getElementById("tooltip");
+
+    function el(tag, attrs = {}) {
+      const n = document.createElementNS(svgNS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      return n;
+    }
+
+    function showTip(e, html) {
+      tooltip.innerHTML = html;
+      tooltip.style.opacity = "1";
+      const x = Math.min(window.innerWidth - 275, Math.max(12, e.clientX + 14));
+      const y = Math.max(12, e.clientY - 12);
+      tooltip.style.left = x + "px";
+      tooltip.style.top = y + "px";
+    }
+    function hideTip() {
+      tooltip.style.opacity = "0";
+    }
+
+    // Bind all static hover-only info dots
+    document.querySelectorAll(".info-dot[data-tip]").forEach(dot => {
+      dot.addEventListener("mousemove", e => showTip(e, dot.dataset.tip));
+      dot.addEventListener("mouseleave", hideTip);
+    });
+
+    // Clean, human-readable tooth names (no numbers cluttering the chart)
+    const TOOTH_NAMES = {
+      11: "Upper Right Central Front Tooth",
+      12: "Upper Right Side Front Tooth",
+      13: "Upper Right Canine",
+      14: "Upper Right First Premolar",
+      15: "Upper Right Second Premolar",
+      16: "Upper Right First Molar",
+      17: "Upper Right Second Molar",
+      18: "Upper Right Wisdom Tooth",
+      21: "Upper Left Central Front Tooth",
+      22: "Upper Left Side Front Tooth",
+      23: "Upper Left Canine",
+      24: "Upper Left First Premolar",
+      25: "Upper Left Second Premolar",
+      26: "Upper Left First Molar",
+      27: "Upper Left Second Molar",
+      28: "Upper Left Wisdom Tooth",
+      31: "Lower Left Central Front Tooth",
+      32: "Lower Left Side Front Tooth",
+      33: "Lower Left Canine",
+      34: "Lower Left First Premolar",
+      35: "Lower Left Second Premolar",
+      36: "Lower Left First Molar",
+      37: "Lower Left Second Molar",
+      38: "Lower Left Wisdom Tooth",
+      41: "Lower Right Central Front Tooth",
+      42: "Lower Right Side Front Tooth",
+      43: "Lower Right Canine",
+      44: "Lower Right First Premolar",
+      45: "Lower Right Second Premolar",
+      46: "Lower Right First Molar",
+      47: "Lower Right Second Molar",
+      48: "Lower Right Wisdom Tooth"
+    };
+
+    // Header & summary stats
+    document.getElementById("hdr-meta").textContent =
+      `${D.summary.date_start} – ${D.summary.date_end}`;
+
+    const stats = [
+      { val: D.summary.total_visits.toLocaleString(), lbl: "Hospital Visits" },
+      { val: D.summary.unique_patients.toLocaleString(), lbl: "Unique Patients" },
+      { val: D.summary.avg_age + " yrs", lbl: "Average Age" },
+      { val: D.summary.structured_fracture_visits.toLocaleString(), lbl: "Broken-Tooth Visits" },
+      { val: (D.covid_counts.During || 0).toLocaleString(), lbl: "During-COVID Visits" }
+    ];
+    document.getElementById("stats-strip").innerHTML = stats.map(s => `
+      <div class="stat">
+        <div class="stat-num">${s.val}</div>
+        <div class="stat-lbl">${s.lbl}</div>
+      </div>
+    `).join("");
+
+    // Tooth color scale: warm ivory tooth -> peach -> orange -> deep red
+    const STOPS = [
+      [0.00, [250, 246, 239]],
+      [0.25, [249, 217, 180]],
+      [0.55, [243, 154, 85]],
+      [0.82, [220, 77, 43]],
+      [1.00, [142, 19, 19]]
+    ];
+    function heatColor(ratio) {
+      const r = Math.max(0, Math.min(1, ratio));
+      for (let i = 0; i < STOPS.length - 1; i++) {
+        const [t0, c0] = STOPS[i];
+        const [t1, c1] = STOPS[i + 1];
+        if (r >= t0 && r <= t1) {
+          const f = (r - t0) / (t1 - t0);
+          const rgb = c0.map((v, idx) => Math.round(v + (c1[idx] - v) * f));
+          return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+        }
+      }
+      return "rgb(142, 19, 19)";
+    }
+
+    // Subtle groove stroke adjusts cleanly so fissures always show up inside dark red teeth too
+    function grooveColor(ratio) {
+      if (ratio > 0.72) return "rgba(255, 232, 224, 0.55)";
+      if (ratio > 0.40) return "rgba(110, 48, 30, 0.42)";
+      return "rgba(155, 136, 120, 0.55)";
+    }
+
+    function outlineColor(ratio) {
+      if (ratio > 0.72) return "#591313";
+      return "#8d6b5e";
+    }
+
+    // =========================================================================
+    // Realistic anatomical adult toothline (upper & lower arches)
+    // Inspired by dental chart illustration: scalloped pink gums + custom
+    // crown shapes + occlusal grooves inside every tooth.
+    // =========================================================================
+    const dentalSvg = document.getElementById("dental-svg");
+    const defs = el("defs");
+
+    // Soft coral-pink gum gradient
+    const gumGrad = el("linearGradient", { id: "gumGrad", x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
+    gumGrad.appendChild(el("stop", { offset: "0%", "stop-color": "#e5ada0" }));
+    gumGrad.appendChild(el("stop", { offset: "50%", "stop-color": "#dfa194" }));
+    gumGrad.appendChild(el("stop", { offset: "100%", "stop-color": "#d49082" }));
+    defs.appendChild(gumGrad);
+
+    // Subtle inner mouth drop shadow on teeth
+    const toothShadow = el("filter", { id: "toothShadow", x: "-15%", y: "-15%", width: "130%", height: "130%" });
+    toothShadow.appendChild(el("feDropShadow", { dx: "0", dy: "1", stdDeviation: "1.1", "flood-color": "#5c3b32", "flood-opacity": "0.18" }));
+    defs.appendChild(toothShadow);
+
+    dentalSvg.appendChild(defs);
+
+    // Exact sculpted positions along realistic horseshoe arches
+    // Patient's right on screen left, patient's left on screen right
+    const UPPER_TEETH = [
+      { n: 18, x: 132, y: 232, deg: -98 },
+      { n: 17, x: 134, y: 193, deg: -92 },
+      { n: 16, x: 141, y: 152, deg: -83 },
+      { n: 15, x: 155, y: 117, deg: -70 },
+      { n: 14, x: 174, y: 89,  deg: -56 },
+      { n: 13, x: 199, y: 66,  deg: -38 },
+      { n: 12, x: 231, y: 50,  deg: -20 },
+      { n: 11, x: 268, y: 42,  deg: -6  },
+      { n: 21, x: 312, y: 42,  deg: 6   },
+      { n: 22, x: 349, y: 50,  deg: 20  },
+      { n: 23, x: 381, y: 66,  deg: 38  },
+      { n: 24, x: 406, y: 89,  deg: 56  },
+      { n: 25, x: 425, y: 117, deg: 70  },
+      { n: 26, x: 439, y: 152, deg: 83  },
+      { n: 27, x: 446, y: 193, deg: 92  },
+      { n: 28, x: 448, y: 232, deg: 98  }
+    ];
+
+    const LOWER_TEETH = [
+      { n: 48, x: 134, y: 328, deg: 98  },
+      { n: 47, x: 138, y: 367, deg: 90  },
+      { n: 46, x: 147, y: 408, deg: 80  },
+      { n: 45, x: 162, y: 443, deg: 66  },
+      { n: 44, x: 183, y: 472, deg: 52  },
+      { n: 43, x: 210, y: 494, deg: 34  },
+      { n: 42, x: 242, y: 508, deg: 17  },
+      { n: 41, x: 274, y: 514, deg: 5   },
+      { n: 31, x: 306, y: 514, deg: -5  },
+      { n: 32, x: 338, y: 508, deg: -17 },
+      { n: 33, x: 370, y: 494, deg: -34 },
+      { n: 34, x: 397, y: 472, deg: -52 },
+      { n: 35, x: 418, y: 443, deg: -66 },
+      { n: 36, x: 433, y: 408, deg: -80 },
+      { n: 37, x: 442, y: 367, deg: -90 },
+      { n: 38, x: 446, y: 328, deg: -98 }
+    ];
+
+    // Sculpted pink gum horseshoe shapes hugging every tooth (outer + inner arch)
+    const upperGum = el("path", {
+      d: `
+        M 103 252
+        C 101 232, 102 212, 104 192
+        C 107 166, 113 139, 127 112
+        C 145 77, 174 47, 211 29
+        C 238 16, 265 12, 290 12
+        C 315 12, 342 16, 369 29
+        C 406 47, 435 77, 453 112
+        C 467 139, 473 166, 476 192
+        C 478 212, 479 232, 477 252
+        C 475 268, 457 273, 442 269
+        C 424 265, 417 251, 417 232
+        C 416 194, 411 154, 391 124
+        C 371 95, 336 79, 290 79
+        C 244 79, 209 95, 189 124
+        C 169 154, 164 194, 163 232
+        C 163 251, 156 265, 138 269
+        C 123 273, 105 268, 103 252 Z
+      `,
+      fill: "url(#gumGrad)",
+      stroke: "#9e6d63",
+      "stroke-width": 1.8
+    });
+    dentalSvg.appendChild(upperGum);
+
+    const lowerGum = el("path", {
+      d: `
+        M 105 308
+        C 103 328, 104 348, 107 368
+        C 111 395, 118 422, 134 450
+        C 155 486, 186 516, 224 532
+        C 247 542, 269 546, 290 546
+        C 311 546, 333 542, 356 532
+        C 394 516, 425 486, 446 450
+        C 462 422, 469 395, 473 368
+        C 476 348, 477 328, 475 308
+        C 472 293, 455 287, 439 292
+        C 422 297, 415 312, 415 330
+        C 414 368, 405 408, 384 438
+        C 363 466, 330 482, 290 482
+        C 250 482, 217 466, 196 438
+        C 175 408, 166 368, 165 330
+        C 165 312, 158 297, 141 292
+        C 125 287, 108 293, 105 308 Z
+      `,
+      fill: "url(#gumGrad)",
+      stroke: "#9e6d63",
+      "stroke-width": 1.8
+    });
+    dentalSvg.appendChild(lowerGum);
+
+    // Subtle soft gum highlight curves for depth
+    dentalSvg.appendChild(el("path", {
+      d: "M 182 110 C 206 72, 245 55, 290 55 C 335 55, 374 72, 398 110",
+      fill: "none",
+      stroke: "rgba(255,255,255,0.22)",
+      "stroke-width": 5,
+      "stroke-linecap": "round"
+    }));
+    dentalSvg.appendChild(el("path", {
+      d: "M 189 452 C 213 488, 248 504, 290 504 C 332 504, 367 488, 391 452",
+      fill: "none",
+      stroke: "rgba(255,255,255,0.2)",
+      "stroke-width": 4.5,
+      "stroke-linecap": "round"
+    }));
+
+    // Custom realistic crown path + inner fissure groove paths for each tooth type
+    function getToothGeometry(num) {
+      const d = num % 10;
+      const isUpper = num < 30;
+      if (d === 8 || d === 7 || d === 6) {
+        // Molar: rounded 4-cusp crown with branching cross/Y occlusal grooves
+        const s = d === 6 ? 1.07 : (d === 7 ? 0.99 : 0.92);
+        return {
+          scale: s,
+          crown: "M -18 -11 C -19 -17, -11 -20, -2 -18 C 7 -20, 19 -17, 18 -10 C 20 -3, 20 6, 17 12 C 15 18, 8 20, 0 18 C -9 20, -16 18, -18 11 C -20 4, -20 -4, -18 -11 Z",
+          grooves: [
+            "M -11 -2 C -4 -1, 4 1, 11 2",
+            "M -1 -12 C -2 -4, 0 3, 2 12",
+            "M -6 -7 L -1 -3",
+            "M 7 8 L 1 3",
+            "M 7 -7 L 2 -1"
+          ]
+        };
+      }
+      if (d === 5 || d === 4) {
+        // Premolar: plump rounded oval with curved central groove
+        const s = d === 5 ? 1.0 : 0.96;
+        return {
+          scale: s,
+          crown: "M -16 -9 C -14 -16, -6 -19, 0 -19 C 7 -19, 15 -15, 16 -8 C 18 -1, 17 9, 12 14 C 7 19, -7 19, -12 14 C -17 9, -18 -1, -16 -9 Z",
+          grooves: [
+            "M -9 0 C -3 4, 3 4, 9 0",
+            "M -3 -7 C 0 -4, 0 -4, 3 -7"
+          ]
+        };
+      }
+      if (d === 3) {
+        // Canine: shield / teardrop crown with subtle ridge
+        return {
+          scale: isUpper ? 1.0 : 0.92,
+          crown: "M 0 -18 C 10 -18, 17 -11, 16 -2 C 15 7, 8 16, 0 19 C -8 16, -15 7, -16 -2 C -17 -11, -10 -18, 0 -18 Z",
+          grooves: [
+            "M -6 -6 C -2 -9, 2 -9, 6 -6",
+            "M 0 -6 L 0 7"
+          ]
+        };
+      }
+      if (isUpper) {
+        // Upper incisors: wide shovel/wedge crowns
+        const w = d === 1 ? 18 : 15;
+        return {
+          scale: 1.0,
+          crown: `M ${-w} -12 C ${-w} -19, ${w} -19, ${w} -12 C ${w} -2, ${w * 0.65} 14, 0 18 C ${-w * 0.65} 14, ${-w} -2, ${-w} -12 Z`,
+          grooves: [
+            `M ${-w * 0.52} -9 C 0 -11, 0 -11, ${w * 0.52} -9`
+          ]
+        };
+      }
+      // Lower incisors: neat narrow wedges
+      const w = d === 1 ? 12.5 : 13.5;
+      return {
+        scale: 1.0,
+        crown: `M ${-w} 11 C ${-w} 18, ${w} 18, ${w} 11 C ${w} 2, ${w * 0.7} -14, 0 -17 C ${-w * 0.7} -14, ${-w} 2, ${-w} 11 Z`,
+        grooves: [
+          `M ${-w * 0.48} 8 C 0 10, 0 10, ${w * 0.48} 8`
+        ]
+      };
+    }
+
+    const toothEls = {};
+    let currentKey = "fractures";
+
+    function mountTooth(t) {
+      const geo = getToothGeometry(t.n);
+      const g = el("g", {
+        class: "tooth-group",
+        transform: `translate(${t.x}, ${t.y}) rotate(${t.deg}) scale(${geo.scale})`
+      });
+
+      const crown = el("path", {
+        d: geo.crown,
+        class: "tooth-crown",
+        fill: "#faf6ef",
+        stroke: "#8d6b5e",
+        "stroke-width": 1.6,
+        filter: "url(#toothShadow)"
+      });
+
+      g.appendChild(crown);
+
+      const groovePaths = geo.grooves.map(gd => {
+        const p = el("path", {
+          d: gd,
+          class: "tooth-groove",
+          stroke: "rgba(155, 136, 120, 0.55)",
+          "stroke-width": 1.35
+        });
+        g.appendChild(p);
+        return p;
+      });
+
+      g.addEventListener("mousemove", e => {
+        const hm = D.heatmaps[currentKey];
+        const count = hm.counts[String(t.n)] || 0;
+        const pct = hm.total ? ((100 * count) / hm.total).toFixed(1) : "0.0";
+        showTip(
+          e,
+          `<strong>${TOOTH_NAMES[t.n]}</strong><br>
+           <span style="color:#fbd38d;"><strong>${count.toLocaleString()}</strong> ${hm.unit} (${pct}%)</span>`
+        );
+      });
+      g.addEventListener("mouseleave", hideTip);
+
+      dentalSvg.appendChild(g);
+      toothEls[t.n] = { crown, groovePaths };
+    }
+
+    UPPER_TEETH.forEach(mountTooth);
+    LOWER_TEETH.forEach(mountTooth);
+
+    // Clean, minimal tooth-group labels around the outside (no numbers!)
+    const LABELS = [
+      { x: 290, y: 175, text: "UPPER JAW", cls: "jaw-tag" },
+      { x: 290, y: 392, text: "LOWER JAW", cls: "jaw-tag" },
+      { x: 88,  y: 236, text: "Wisdom", anchor: "end" },
+      { x: 492, y: 236, text: "Wisdom", anchor: "start" },
+      { x: 92,  y: 158, text: "Molars", anchor: "end" },
+      { x: 488, y: 158, text: "Molars", anchor: "start" },
+      { x: 118, y: 88,  text: "Premolars", anchor: "end" },
+      { x: 462, y: 88,  text: "Premolars", anchor: "start" },
+      { x: 185, y: 32,  text: "Canine", anchor: "end" },
+      { x: 395, y: 32,  text: "Canine", anchor: "start" },
+      { x: 95,  y: 412, text: "Molars", anchor: "end" },
+      { x: 485, y: 412, text: "Molars", anchor: "start" },
+      { x: 290, y: 284, text: "R  ·  ·  ·  ·  ·  L", cls: "jaw-tag" }
+    ];
+    LABELS.forEach(l => {
+      const tx = el("text", {
+        x: l.x,
+        y: l.y,
+        class: l.cls || "region-label",
+        "text-anchor": l.anchor || "middle"
+      });
+      tx.textContent = l.text;
+      dentalSvg.appendChild(tx);
+    });
+
+    // Render selected heatmap onto realistic teeth + top list
+    const hmInfoDot = document.getElementById("hm-info-dot");
+    hmInfoDot.addEventListener("mousemove", e => {
+      const hm = D.heatmaps[currentKey];
+      showTip(e, `<strong>${hm.title}</strong><br>${hm.note}<br><span style="color:#94a3b8;font-size:11px;">Source: ${hm.source}</span>`);
+    });
+    hmInfoDot.addEventListener("mouseleave", hideTip);
+
+    const notesSubToggle = document.getElementById("notes-subtoggle");
+    const diffCompare = document.getElementById("diff-compare");
+    const diffRows = document.getElementById("diff-rows");
+    let lastNoteSub = "exam_notes";
+
+    function renderDiffCompare() {
+      const ex = D.heatmaps.exam_notes.counts;
+      const dg = D.heatmaps.diag_notes.counts;
+      const combined = Object.keys(ex).map(n => ({
+        n,
+        exam: ex[n] || 0,
+        diag: dg[n] || 0,
+        gap: Math.abs((ex[n] || 0) - (dg[n] || 0))
+      }));
+      // Show the teeth with the biggest difference between Exam notes and Diagnosis notes
+      const topGap = combined.sort((a, b) => b.gap - a.gap).slice(0, 5);
+      const maxV = Math.max(...topGap.flatMap(r => [r.exam, r.diag]), 1);
+      diffRows.innerHTML = topGap.map(r => `
+        <div class="diff-row" title="${TOOTH_NAMES[r.n]} — Exam: ${r.exam.toLocaleString()} | Diagnosis: ${r.diag.toLocaleString()}">
+          <span class="diff-label">${TOOTH_NAMES[r.n].replace("Central ", "").replace("Side ", "").replace("First ", "1st ").replace("Second ", "2nd ")}</span>
+          <div class="diff-bars">
+            <div class="diff-bar" style="width:${((100 * r.exam) / maxV).toFixed(1)}%; background:#2b6cb0;"></div>
+            <div class="diff-bar" style="width:${((100 * r.diag) / maxV).toFixed(1)}%; background:#c53030;"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderHeatmap(key) {
+      currentKey = key;
+      const isNotesView = (key === "exam_notes" || key === "diag_notes");
+      if (isNotesView) lastNoteSub = key;
+
+      notesSubToggle.hidden = !isNotesView;
+      diffCompare.hidden = !isNotesView;
+      if (isNotesView) {
+        notesSubToggle.querySelectorAll(".sub-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.sub === key);
+        });
+        renderDiffCompare();
+      }
+
+      const hm = D.heatmaps[key];
+      const vals = Object.values(hm.counts);
+      const maxVal = Math.max(...vals, 1);
+
+      document.getElementById("hm-heading").textContent =
+        isNotesView
+          ? (key === "exam_notes" ? "All Mentions — Seen in Exam" : "All Mentions — Named in Diagnosis")
+          : hm.title;
+      document.getElementById("leg-max").textContent = maxVal.toLocaleString();
+
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        const match = b.dataset.key === "notes_combined" ? isNotesView : b.dataset.key === key;
+        b.classList.toggle("active", match);
+      });
+
+      for (const [numStr, count] of Object.entries(hm.counts)) {
+        const ratio = count / maxVal;
+        const tObj = toothEls[Number(numStr)];
+        if (!tObj) continue;
+        tObj.crown.setAttribute("fill", heatColor(ratio));
+        tObj.crown.setAttribute("stroke", outlineColor(ratio));
+        const gc = grooveColor(ratio);
+        tObj.groovePaths.forEach(p => p.setAttribute("stroke", gc));
+      }
+
+      const top = Object.entries(hm.counts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6);
+
+      document.getElementById("top-teeth-list").innerHTML = top.map(([num, count]) => {
+        const ratio = count / maxVal;
+        const pct = hm.total ? ((100 * count) / hm.total).toFixed(1) : "0.0";
+        return `
+          <li>
+            <div class="top-row">
+              <span class="top-name">${TOOTH_NAMES[num]}</span>
+              <span class="top-val">${count.toLocaleString()} (${pct}%)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${(ratio * 100).toFixed(1)}%; background:${heatColor(Math.max(ratio, 0.28))};"></div>
+            </div>
+          </li>
+        `;
+      }).join("");
+    }
+
+    const tabsEl = document.getElementById("hm-tabs");
+    const PRIMARY_KEYS = ["fractures", "caries", "mobility", "rct", "impacted", "wear", "root_stump"];
+    PRIMARY_KEYS.forEach(key => {
+      const btn = document.createElement("button");
+      btn.className = "tab-btn";
+      btn.dataset.key = key;
+      btn.textContent = D.heatmaps[key].title;
+      btn.addEventListener("click", () => renderHeatmap(key));
+      tabsEl.appendChild(btn);
+    });
+    const notesBtn = document.createElement("button");
+    notesBtn.className = "tab-btn";
+    notesBtn.dataset.key = "notes_combined";
+    notesBtn.textContent = "All Mentions";
+    notesBtn.addEventListener("click", () => renderHeatmap(lastNoteSub));
+    tabsEl.appendChild(notesBtn);
+
+    notesSubToggle.querySelectorAll(".sub-btn").forEach(btn => {
+      btn.addEventListener("click", () => renderHeatmap(btn.dataset.sub));
+    });
+    renderHeatmap("fractures");
+
+    // Monthly visits timeline (with interactive hover dots)
+    (function drawTimeline() {
+      const svg = document.getElementById("timeline-svg");
+      const data = D.monthly_visits;
+      const W = 500, H = 225, padL = 44, padR = 14, padT = 18, padB = 30;
+      const maxC = Math.max(...data.map(d => d.count));
+      const x = i => padL + (i / (data.length - 1)) * (W - padL - padR);
+      const y = v => padT + (1 - v / maxC) * (H - padT - padB);
+
+      [0, 0.5, 1].forEach(f => {
+        const yy = y(f * maxC);
+        svg.appendChild(el("line", { x1: padL, y1: yy, x2: W - padR, y2: yy, stroke: "#e2e8f0" }));
+        const t = el("text", { x: padL - 6, y: yy + 4, "text-anchor": "end", "font-size": 10, fill: "#64748b" });
+        t.textContent = Math.round(f * maxC).toLocaleString();
+        svg.appendChild(t);
+      });
+
+      const pts = data.map((d, i) => `${x(i).toFixed(1)},${y(d.count).toFixed(1)}`);
+      svg.appendChild(el("path", {
+        d: `M ${x(0).toFixed(1)},${y(0).toFixed(1)} L ${pts.join(" L ")} L ${x(data.length - 1).toFixed(1)},${y(0).toFixed(1)} Z`,
+        fill: "rgba(43, 108, 176, 0.14)"
+      }));
+      svg.appendChild(el("path", { d: `M ${pts.join(" L ")}`, fill: "none", stroke: "#2b6cb0", "stroke-width": 2.2 }));
+
+      data.forEach((d, i) => {
+        if (d.month.endsWith("-01")) {
+          const t = el("text", { x: x(i), y: H - 10, "text-anchor": "middle", "font-size": 10.5, fill: "#475569", "font-weight": 600 });
+          t.textContent = d.month.slice(0, 4);
+          svg.appendChild(t);
+        }
+        const hit = el("circle", { cx: x(i), cy: y(d.count), r: 6, fill: "transparent", style: "cursor:pointer" });
+        hit.addEventListener("mousemove", e => showTip(e, `<strong>${d.month}</strong><br>${d.count.toLocaleString()} visits`));
+        hit.addEventListener("mouseleave", hideTip);
+        svg.appendChild(hit);
+      });
+
+      const yr2020 = data.map((d, i) => ({ ...d, i })).filter(d => d.month.startsWith("2020-"));
+      if (yr2020.length) {
+        const low = yr2020.reduce((a, b) => (b.count < a.count ? b : a));
+        svg.appendChild(el("circle", { cx: x(low.i), cy: y(low.count), r: 4.5, fill: "#c53030" }));
+        const lbl = el("text", { x: x(low.i), y: y(low.count) - 9, "text-anchor": "middle", "font-size": 10, fill: "#c53030", "font-weight": 700 });
+        lbl.textContent = `Apr 2020 (${low.count})`;
+        svg.appendChild(lbl);
+      }
+    })();
+
+    // Top diagnoses bars
+    (function drawDiagnoses() {
+      const wrap = document.getElementById("diag-bars");
+      const maxC = Math.max(...D.top_diagnoses.map(d => d.count));
+      D.top_diagnoses.forEach(d => {
+        const w = (100 * d.count) / maxC;
+        const row = document.createElement("div");
+        row.className = "diag-row";
+        row.innerHTML = `
+          <div class="diag-head">
+            <span><strong>${d.label}</strong></span>
+            <span style="color:#475569;font-weight:600;">${d.count.toLocaleString()}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${w.toFixed(1)}%; background:#2c7a7b;"></div>
+          </div>
+        `;
+        row.addEventListener("mousemove", e => showTip(e, `<strong>${d.label}</strong><br>${d.count.toLocaleString()} visits · Avg age ${d.avg_age}`));
+        row.addEventListener("mouseleave", hideTip);
+        wrap.appendChild(row);
+      });
+    })();
+
+    // Mini UpSet Plot (preserving the signature chart from original app.py)
+    (function drawUpset() {
+      const svg = document.getElementById("upset-svg");
+      const combos = D.diag_combos;
+      const allSets = [...new Set(combos.flatMap(c => c.sets))];
+      const W = 490, H = 250, padL = 112, padR = 12, barTop = 18, barH = 104, dotTop = 142, rowGap = 24;
+      const maxC = Math.max(...combos.map(c => c.count));
+      const colW = (W - padL - padR) / combos.length;
+
+      // Row labels
+      allSets.forEach((s, r) => {
+        const t = el("text", {
+          x: padL - 10,
+          y: dotTop + r * rowGap + 4,
+          "text-anchor": "end",
+          "font-size": 11.5,
+          "font-weight": 600,
+          fill: "#334155"
+        });
+        t.textContent = s;
+        svg.appendChild(t);
+      });
+
+      combos.forEach((c, i) => {
+        const cx = padL + i * colW + colW / 2;
+        const h = (c.count / maxC) * barH;
+        const bar = el("rect", {
+          x: cx - 12,
+          y: barTop + barH - h,
+          width: 24,
+          height: h,
+          rx: 4,
+          fill: "#1e293b",
+          style: "cursor:pointer"
+        });
+        bar.addEventListener("mousemove", e => showTip(e, `<strong>${c.sets.join(" + ")}</strong><br>${c.count.toLocaleString()} visits`));
+        bar.addEventListener("mouseleave", hideTip);
+        svg.appendChild(bar);
+
+        const lbl = el("text", { x: cx, y: barTop + barH - h - 5, "text-anchor": "middle", "font-size": 9.5, "font-weight": 700, fill: "#475569" });
+        lbl.textContent = c.count >= 1000 ? (c.count / 1000).toFixed(1) + "k" : c.count;
+        svg.appendChild(lbl);
+
+        const activeRows = [];
+        allSets.forEach((s, r) => {
+          const cy = dotTop + r * rowGap;
+          const active = c.sets.includes(s);
+          if (active) activeRows.push(cy);
+          svg.appendChild(el("circle", {
+            cx, cy, r: 6.2,
+            fill: active ? "#1e293b" : "#e2e8f0"
+          }));
+        });
+        if (activeRows.length > 1) {
+          svg.appendChild(el("line", {
+            x1: cx, y1: Math.min(...activeRows),
+            x2: cx, y2: Math.max(...activeRows),
+            stroke: "#1e293b", "stroke-width": 2.4
+          }));
+        }
+      });
+    })();
+
+    // Dental History Bar Chart (from original app.py)
+    (function drawHistory() {
+      const svg = document.getElementById("history-svg");
+      const rows = D.dental_history;
+      const W = 460, H = 230, padL = 52, padR = 24, padT = 22, padB = 38;
+      const maxC = Math.max(...rows.map(r => r.count));
+      const slot = (W - padL - padR) / rows.length;
+      const y = v => padT + (1 - v / maxC) * (H - padT - padB);
+
+      [0, 0.5, 1].forEach(f => {
+        const yy = y(f * maxC);
+        svg.appendChild(el("line", { x1: padL, y1: yy, x2: W - padR, y2: yy, stroke: "#e2e8f0" }));
+        const t = el("text", { x: padL - 8, y: yy + 4, "text-anchor": "end", "font-size": 10, fill: "#64748b" });
+        t.textContent = Math.round(f * maxC).toLocaleString();
+        svg.appendChild(t);
+      });
+
+      const colors = ["#2b6cb0", "#2c7a7b", "#dd6b20"];
+      rows.forEach((r, i) => {
+        const cx = padL + i * slot + slot / 2;
+        const bw = 58;
+        const h = y(0) - y(r.count);
+        const rect = el("rect", {
+          x: cx - bw / 2, y: y(r.count), width: bw, height: h,
+          rx: 6, fill: colors[i % colors.length], style: "cursor:pointer"
+        });
+        rect.addEventListener("mousemove", e => showTip(e, `<strong>${r.label}</strong><br>${r.count.toLocaleString()} visits`));
+        rect.addEventListener("mouseleave", hideTip);
+        svg.appendChild(rect);
+
+        const val = el("text", { x: cx, y: y(r.count) - 7, "text-anchor": "middle", "font-size": 11.5, "font-weight": 700, fill: "#1e293b" });
+        val.textContent = r.count.toLocaleString();
+        svg.appendChild(val);
+
+        const lbl = el("text", { x: cx, y: H - 14, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: "#334155" });
+        lbl.textContent = r.label;
+        svg.appendChild(lbl);
+      });
+    })();
+
+    // Age group table with heatmap cells
+    (function drawAgeTable() {
+      const cols = [
+        { key: "DC", label: "Cavities" },
+        { key: "Gingivitis", label: "Swollen Gums" },
+        { key: "Periodontitis", label: "Gum Disease" },
+        { key: "Edentulous", label: "Missing Teeth" },
+        { key: "Malocclusion", label: "Crooked Bite" },
+        { key: "Fracture", label: "Broken" }
+      ];
+      const tbl = document.getElementById("age-table");
+      let html = `<thead><tr><th>Age</th>${cols.map(c => `<th>${c.label}</th>`).join("")}</tr></thead><tbody>`;
+      D.age_breakdown.forEach(row => {
+        html += `<tr><td>${row.group}</td>`;
+        cols.forEach(c => {
+          const v = row.pct[c.key] || 0;
+          const ratio = Math.min(v / 65, 1);
+          const bg = heatColor(ratio);
+          const fg = ratio > 0.65 ? "#ffffff" : "#1e293b";
+          html += `<td><span class="heat-cell" style="background:${bg};color:${fg};" title="${row.visits.toLocaleString()} visits in age ${row.group}">${v.toFixed(1)}%</span></td>`;
+        });
+        html += `</tr>`;
+      });
+      html += `</tbody>`;
+      tbl.innerHTML = html;
+    })();
+
+    // Medical history grouped bar chart
+    (function drawMedChart() {
+      const svg = document.getElementById("med-svg");
+      const rows = D.med_compare;
+      const W = 460, H = 220, padL = 42, padR = 16, padT = 18, padB = 38;
+      const maxP = 80;
+      const groupW = (W - padL - padR) / rows.length;
+      const y = v => padT + (1 - v / maxP) * (H - padT - padB);
+
+      [0, 20, 40, 60, 80].forEach(p => {
+        const yy = y(p);
+        svg.appendChild(el("line", { x1: padL, y1: yy, x2: W - padR, y2: yy, stroke: "#e2e8f0" }));
+        const t = el("text", { x: padL - 6, y: yy + 4, "text-anchor": "end", "font-size": 10, fill: "#64748b" });
+        t.textContent = p + "%";
+        svg.appendChild(t);
+      });
+
+      rows.forEach((r, i) => {
+        const gx = padL + i * groupW + groupW / 2;
+        const bw = 34;
+
+        const h1 = y(0) - y(r.Periodontitis);
+        const b1 = el("rect", { x: gx - bw - 3, y: y(r.Periodontitis), width: bw, height: h1, rx: 4, fill: "#c53030", style: "cursor:pointer" });
+        b1.addEventListener("mousemove", e => showTip(e, `<strong>${r.group}</strong><br>Gum Disease: ${r.Periodontitis}% (n=${r.patients.toLocaleString()})`));
+        b1.addEventListener("mouseleave", hideTip);
+        svg.appendChild(b1);
+
+        const l1 = el("text", { x: gx - bw / 2 - 3, y: y(r.Periodontitis) - 5, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "#c53030" });
+        l1.textContent = r.Periodontitis + "%";
+        svg.appendChild(l1);
+
+        const h2 = y(0) - y(r.Edentulous);
+        const b2 = el("rect", { x: gx + 3, y: y(r.Edentulous), width: bw, height: h2, rx: 4, fill: "#2b6cb0", style: "cursor:pointer" });
+        b2.addEventListener("mousemove", e => showTip(e, `<strong>${r.group}</strong><br>Missing Teeth: ${r.Edentulous}% (n=${r.patients.toLocaleString()})`));
+        b2.addEventListener("mouseleave", hideTip);
+        svg.appendChild(b2);
+
+        const l2 = el("text", { x: gx + bw / 2 + 3, y: y(r.Edentulous) - 5, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "#2b6cb0" });
+        l2.textContent = r.Edentulous + "%";
+        svg.appendChild(l2);
+
+        const lbl = el("text", { x: gx, y: H - 14, "text-anchor": "middle", "font-size": 11.5, "font-weight": 600, fill: "#1e293b" });
+        lbl.textContent = r.group;
+        svg.appendChild(lbl);
+      });
+    })();
+  </script>
+</body>
+</html>

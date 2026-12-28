@@ -9,7 +9,7 @@ type ContactMethod = {
 };
 
 const CONTACT_METHODS: ContactMethod[] = [
-    { label: 'email', Icon: Mail, link: 'mailto:ssb2234@columbia.edu' },
+    { label: 'email', Icon: Mail, link: 'mailto:soumil.b@columbia.edu' },
     { label: 'schedule', Icon: CalendarDays, link: 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ2ja62H_eo2qU6_blBj5v2elCGFaQvYaJiD-JZZVbBYfZrskFWBECqqj6KcL7iokPUZsLx7_BlG?gv=true' },
     { label: 'call', Icon: Phone, link: 'tel:+16463268135' },
     { label: 'text', Icon: MessageCircle, link: 'sms:+16463268135' },
@@ -105,7 +105,7 @@ export function Contacts() {
                             <div className='grid grid-cols-1 '>
                                     <div className='flex flex-start'>
                                         <span className='font-mono mr-5'>Email</span>
-                                        <span className='font-mono'>ssb2234@columbia.edu</span>
+                                        <span className='font-mono'>soumil.b@columbia.edu</span>
                                     </div>
                                     <div className='flex flex-start'>
                                         <span className='font-mono mr-5'>Phone</span>

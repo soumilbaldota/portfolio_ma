@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plant Seedling Classification — CNN Comparison</title>
+  <style>
+    :root {
+      --bg: #f3f6f9;
+      --card: #ffffff;
+      --stage-bg: #dbeaf2;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #15803d;
+      --red: #c53030;
+      --blue: #0284c7;
+      --amber: #d97706;
+      --shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 26px 20px 56px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3.6vw, 34px);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .header-meta {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .paper-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--green);
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      padding: 7px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+    }
+
+    .paper-link:hover { filter: brightness(0.96); }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-num {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+
+    .info-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid #cbd5e1;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: help;
+      position: relative;
+      background: #f8fafc;
+    }
+
+    .info-dot:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 8px);
+      transform: translateX(-50%);
+      width: 240px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 400;
+      line-height: 1.35;
+      padding: 8px 10px;
+      border-radius: 8px;
+      z-index: 50;
+      pointer-events: none;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .tabs button {
+      border: 0;
+      background: transparent;
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .tabs button.active {
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    .stage {
+      background: var(--stage-bg);
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .arch-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 2px;
+      min-width: 780px;
+    }
+
+    .arch-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #1e293b;
+      margin: 6px 0 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .blk {
+      flex: 1;
+      border: 1.5px solid #334155;
+      border-radius: 10px;
+      padding: 9px 7px;
+      text-align: center;
+      cursor: help;
+      transition: transform 0.12s, box-shadow 0.12s;
+      background: #fff;
+    }
+
+    .blk:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+    }
+
+    .blk.in { background: #e0f2fe; border-color: #0284c7; }
+    .blk.conv { background: #dcfce7; border-color: #15803d; }
+    .blk.flat { background: #f1f5f9; border-color: #64748b; }
+    .blk.dense { background: #fef3c7; border-color: #d97706; }
+    .blk.hot { background: #fee2e2; border-color: #c53030; border-width: 2px; }
+    .blk.out { background: #ede9fe; border-color: #7c3aed; }
+
+    .blk-name { font-size: 11px; font-weight: 700; line-height: 1.2; }
+    .blk-shape { font-size: 10px; color: #475569; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .blk-p { font-size: 10px; font-weight: 700; margin-top: 4px; color: #0f172a; }
+    .arrow { color: #64748b; font-weight: 700; font-size: 14px; }
+
+    svg.chart {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 12px; height: 4px; border-radius: 99px; display: inline-block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 7px;
+      font-size: 12.5px;
+    }
+
+    .bar-track {
+      height: 13px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-fill { height: 100%; }
+    .bar-val { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 12px; color: #334155; }
+
+    .param-bar-wrap { margin-bottom: 16px; }
+    .param-lbl { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .chip b { color: var(--green); margin-right: 3px; }
+
+    #tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      line-height: 1.4;
+      max-width: 240px;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Plant Seedling Classification</h1>
+        <div class="header-meta">12-species CNN ablation · 4,750 labeled images · 500 epochs each</div>
+      </div>
+      <a class="paper-link" href="https://www.researchgate.net/publication/373915333_Improving_Seedling_Quality_and_Predict_Plant_Growth_Using_Convolutional_Neural_Networks_ICRTDA-157" target="_blank" rel="noopener">
+        ICRTDA-157 Paper ↗
+      </a>
+    </header>
+
+    <section class="stats-strip" id="stats-strip"></section>
+
+    <!-- ARCHITECTURE BLUEPRINT -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title-wrap">
+          <h2>Architecture</h2>
+          <span class="info-dot" data-tip="Switch between 3D tensor blocks and a stylized neuron diagram (true neuron counts are shown in labels since millions of weights cannot be drawn literally).">i</span>
+        </div>
+        <div class="tabs" id="arch-tabs">
+          <button data-a="blocks" class="active">3D Blocks</button>
+          <button data-a="neurons">Neuron View</button>
+        </div>
+      </div>
+      <div class="stage" id="arch-stage"></div>
+    </section>
+
+    <!-- PARAMS + CLASS BALANCE -->
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <h2>Where the Parameters Live</h2>
+            <span class="info-dot" data-tip="Conv layers extract visual patterns; dense layers memorize flattened vectors. Too many dense params drove higher overfitting.">i</span>
+          </div>
+        </div>
+        <div id="param-box"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <h2>Class Balance (12 Species)</h2>
+            <span class="info-dot" data-tip="4,750 total labeled training images (70% train / 30% val = 3,325 / 1,425), plus 794 unlabeled test images.">i</span>
+          </div>
+        </div>
+        <div id="class-box"></div>
+      </section>
+    </div>
+
+    <!-- SETUP STRIP -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title-wrap">
+          <h2>Training Setup &amp; Publication</h2>
+        </div>
+      </div>
+      <div class="chips">
+        <div class="chip"><b>Input</b> 150×150 RGB</div>
+        <div class="chip"><b>Split</b> 70/30 (3,325 / 1,425)</div>
+        <div class="chip"><b>Batch</b> 16</div>
+        <div class="chip"><b>Optimizer</b> Adam (lr=1e-4)</div>
+        <div class="chip"><b>Augmentation</b> Flip H/V + ±20° Rotate</div>
+      </div>
+    </section>
+
+    <!-- TRAINING CURVES -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title-wrap">
+          <h2>500-Epoch Training Curves</h2>
+          <span class="info-dot" data-tip="Hover anywhere across the chart to inspect exact accuracy or loss for both models.">i</span>
+        </div>
+        <div class="controls">
+          <div class="tabs" id="metric-tabs">
+            <button data-m="acc" class="active">Accuracy</button>
+            <button data-m="loss">Loss</button>
+          </div>
+          <div class="tabs" id="model-tabs">
+            <button data-v="both" class="active">Compare Both</button>
+            <button data-v="base">Full CNN</button>
+            <button data-v="reduced">Reduced CNN</button>
+          </div>
+        </div>
+      </div>
+      <div id="curve-box"></div>
+      <div class="legend" id="curve-legend"></div>
+    </section>
+
+    <footer>
+      Plant Seedling Classification · Soumil Baldota, Rajdeep Porua, Vadivu G., Pao-Ann Hsiung · ICRTDA-157
+    </footer>
+  </div>
+
+  <div id="tooltip"></div>
+
+  <script>
+    const D = {"base":{"name":"Full CNN (4 Conv Blocks)","total_params":7759564,"trainable_params":7757516,"conv_params":7427776,"dense_params":331788,"best_val_acc":95.72,"best_val_epoch":495,"final_train_acc":99.61,"final_val_acc":92.91,"final_train_loss":0.0108,"final_val_loss":0.3414,"epochs":[[1,86.43,81.6,0.382,0.5153],[5,87.67,87.92,0.3381,0.3345],[10,89.54,84.62,0.2758,0.4317],[15,90.66,90.59,0.2379,0.2679],[20,92.17,72.12,0.2053,0.8475],[25,92.02,87.36,0.2022,0.3332],[30,94.83,89.54,0.1477,0.2917],[35,93.56,91.01,0.1694,0.2685],[40,94.35,90.38,0.1421,0.2862],[45,95.16,89.26,0.1206,0.3396],[50,95.53,83.71,0.1234,0.6252],[55,95.86,84.62,0.1064,0.544],[60,96.59,92.28,0.09,0.2296],[65,95.83,91.85,0.1027,0.2302],[70,96.74,90.94,0.0881,0.2416],[75,97.22,91.71,0.0705,0.2831],[80,97.79,87.71,0.0682,0.4303],[85,97.28,92.7,0.067,0.242],[90,96.65,89.19,0.0855,0.3737],[95,97.82,90.94,0.0609,0.3253],[100,97.52,92.06,0.0632,0.2686],[105,98.67,93.47,0.0391,0.2532],[110,98.07,92.28,0.05,0.2825],[115,98.16,91.5,0.0598,0.3043],[120,98.13,91.57,0.0563,0.3091],[125,98.4,81.25,0.0449,0.8323],[130,97.76,92.7,0.0672,0.2401],[135,98.55,94.24,0.0463,0.2489],[140,97.85,91.92,0.0591,0.3318],[145,98.85,92.84,0.0366,0.2609],[150,98.31,92.98,0.0466,0.2786],[155,98.25,92.28,0.0492,0.282],[160,98.64,93.4,0.0341,0.293],[165,98.19,93.19,0.0495,0.2536],[170,98.67,92.98,0.0404,0.2483],[175,98.46,89.19,0.0432,0.4642],[180,99.09,92.49,0.0251,0.3459],[185,99.15,93.19,0.03,0.2411],[190,99.27,92.42,0.0187,0.3119],[195,98.91,90.38,0.0284,0.3885],[200,99.09,92.56,0.0259,0.308],[205,99.24,94.24,0.0227,0.2783],[210,99.0,92.91,0.0348,0.2879],[215,99.21,93.05,0.0194,0.2533],[220,99.21,89.96,0.0267,0.4469],[225,99.27,93.47,0.0236,0.2807],[230,98.85,94.38,0.028,0.2393],[235,97.79,87.71,0.0814,0.4729],[240,99.64,92.63,0.0081,0.3171],[245,99.03,94.38,0.0276,0.2726],[250,99.03,89.96,0.0296,0.5062],[255,99.4,93.82,0.0292,0.2617],[260,99.12,86.31,0.0239,0.5751],[265,99.15,92.21,0.0266,0.3849],[270,99.18,93.19,0.0257,0.3488],[275,99.76,95.08,0.0095,0.2365],[280,98.7,82.3,0.045,0.9032],[285,99.3,93.68,0.0286,0.3539],[290,99.64,90.87,0.0148,0.4378],[295,99.37,90.38,0.0196,0.4064],[300,99.61,94.17,0.0131,0.2681],[305,99.03,91.92,0.0281,0.343],[310,99.49,85.46,0.0139,0.6588],[315,99.4,90.17,0.0245,0.5452],[320,99.49,95.01,0.0138,0.241],[325,99.03,92.35,0.0256,0.3723],[330,99.24,92.42,0.0227,0.4381],[335,99.3,93.96,0.0259,0.2859],[340,99.55,86.94,0.017,0.6962],[345,99.3,93.68,0.0194,0.307],[350,99.43,94.17,0.0149,0.2818],[355,99.03,94.45,0.0245,0.3045],[360,99.21,94.38,0.0176,0.2931],[365,98.85,88.83,0.0372,0.7192],[370,99.67,93.89,0.0118,0.3462],[375,99.85,94.8,0.0051,0.2632],[380,99.49,94.24,0.0146,0.2952],[385,99.21,86.24,0.0357,0.7626],[390,99.52,93.89,0.0184,0.3452],[395,99.91,94.73,0.0052,0.2966],[400,99.52,92.98,0.0127,0.3701],[405,100.0,94.38,0.0035,0.2798],[410,99.52,91.71,0.0203,0.434],[415,99.85,93.33,0.0059,0.3311],[420,99.52,94.45,0.0132,0.3682],[425,99.49,94.94,0.0125,0.2544],[430,99.3,92.84,0.0215,0.3644],[435,99.46,91.22,0.0176,0.4763],[440,99.67,95.58,0.0075,0.2274],[445,99.58,92.98,0.0198,0.3757],[450,99.67,94.03,0.0063,0.2836],[455,99.34,83.43,0.0204,0.9597],[460,99.43,93.05,0.0194,0.4724],[465,99.12,93.68,0.0308,0.3351],[470,99.55,94.45,0.0181,0.295],[475,99.24,85.96,0.0288,0.8726],[480,99.73,94.87,0.0099,0.2821],[485,99.52,92.77,0.0173,0.3702],[490,99.52,94.17,0.0149,0.3555],[495,99.85,95.72,0.0042,0.2505],[500,99.61,92.91,0.0108,0.3414]],"blocks":[{"label":"Input","shape":"150\u00d7150\u00d73","params":0,"kind":"in"},{"label":"Conv1 + BN","shape":"73\u00d773\u00d764","params":5120,"kind":"conv"},{"label":"Block 2 + Pool","shape":"36\u00d736\u00d764","params":102720,"kind":"conv"},{"label":"Block 3 + Pool","shape":"12\u00d712\u00d7128","params":74368,"kind":"conv"},{"label":"Block 4 + Pool","shape":"4\u00d74\u00d7256","params":820480,"kind":"conv"},{"label":"Block 5 + Pool","shape":"1\u00d71\u00d7512","params":6425088,"kind":"conv"},{"label":"Flatten","shape":"512","params":0,"kind":"flat"},{"label":"4\u00d7 Dense(256)","shape":"256","params":328704,"kind":"dense"},{"label":"Output","shape":"12 classes","params":3084,"kind":"out"}]},"reduced":{"name":"Reduced CNN (3 Conv Blocks)","total_params":10509004,"trainable_params":10507980,"conv_params":1002688,"dense_params":9506316,"best_val_acc":93.54,"best_val_epoch":440,"final_train_acc":99.79,"final_val_acc":90.59,"final_train_loss":0.0075,"final_val_loss":0.8081,"epochs":[[1,41.7,13.27,1.8813,8.8851],[5,75.55,67.21,0.7634,0.9842],[10,84.29,85.18,0.4426,0.4565],[15,87.7,76.4,0.3533,0.815],[20,88.27,73.31,0.3447,0.9752],[25,89.42,77.67,0.284,0.8509],[30,90.21,78.16,0.2887,0.9156],[35,91.96,85.74,0.2277,0.5717],[40,93.99,83.15,0.1668,0.7004],[45,93.93,84.06,0.1703,0.6008],[50,95.44,87.57,0.1342,0.458],[55,94.68,81.46,0.1534,0.8787],[60,95.71,89.26,0.1289,0.4988],[65,95.29,80.97,0.1322,0.8645],[70,96.22,86.03,0.1103,0.6176],[75,96.89,86.38,0.0921,0.569],[80,96.83,87.5,0.0955,0.5947],[85,96.34,87.01,0.1121,0.5696],[90,96.52,85.11,0.1064,0.6954],[95,96.01,87.57,0.1376,0.6744],[100,96.92,89.54,0.0782,0.5633],[105,98.31,87.01,0.0531,0.7655],[110,97.76,90.38,0.0646,0.4441],[115,97.16,79.85,0.107,1.0471],[120,97.7,91.36,0.0758,0.5041],[125,98.49,85.53,0.0481,1.0444],[130,98.1,75.98,0.0537,1.6519],[135,97.73,91.5,0.0645,0.418],[140,98.22,86.45,0.0515,0.8101],[145,98.04,80.9,0.0696,1.3133],[150,98.73,90.59,0.0424,0.4678],[155,98.94,89.82,0.0332,0.5409],[160,98.7,90.03,0.0403,0.5639],[165,98.7,88.41,0.0384,0.6647],[170,98.16,89.4,0.0552,0.6204],[175,98.07,89.82,0.0555,0.6316],[180,98.46,82.23,0.0572,1.2972],[185,98.4,90.45,0.0524,0.6849],[190,98.82,80.13,0.037,1.6049],[195,98.31,91.15,0.0678,0.5495],[200,99.03,85.96,0.0353,1.2341],[205,99.03,88.62,0.0353,0.6825],[210,99.0,76.9,0.0359,1.8565],[215,99.12,83.08,0.0297,1.2388],[220,98.7,88.97,0.0461,0.6947],[225,98.7,82.87,0.0441,1.031],[230,98.97,88.97,0.0302,0.771],[235,99.3,89.89,0.0199,0.6631],[240,99.24,83.01,0.029,1.3847],[245,98.79,88.2,0.0381,0.803],[250,99.37,89.4,0.0246,0.7765],[255,99.21,91.43,0.0287,0.5536],[260,99.18,91.5,0.0305,0.5421],[265,99.27,91.15,0.0258,0.6392],[270,99.49,93.12,0.0111,0.4676],[275,99.49,91.01,0.0198,0.5533],[280,99.12,85.6,0.0272,1.126],[285,99.3,87.08,0.0307,0.9353],[290,98.07,79.71,0.0666,1.9857],[295,99.27,86.45,0.0314,1.1892],[300,99.61,87.99,0.0128,0.8499],[305,99.0,91.57,0.0352,0.5605],[310,99.34,90.03,0.0176,0.8395],[315,99.64,84.69,0.0114,1.3488],[320,99.18,91.01,0.0272,0.6501],[325,99.52,83.85,0.0168,1.3005],[330,99.37,92.56,0.0183,0.5318],[335,99.34,86.94,0.0216,1.3506],[340,99.49,91.78,0.0131,0.6068],[345,99.4,83.01,0.0186,1.4685],[350,99.76,93.19,0.0064,0.5372],[355,98.88,90.73,0.0455,0.6832],[360,99.52,90.94,0.0149,0.8212],[365,99.0,88.13,0.033,0.9569],[370,99.82,91.85,0.0047,0.5758],[375,99.52,91.57,0.0184,0.6813],[380,99.55,91.22,0.0173,0.7277],[385,99.61,91.01,0.0079,0.7845],[390,99.18,90.17,0.0305,0.797],[395,99.4,91.36,0.0178,0.6218],[400,99.52,88.41,0.0144,0.8928],[405,99.64,89.54,0.0088,0.791],[410,99.7,91.57,0.0104,0.6916],[415,99.55,91.71,0.0119,0.6685],[420,99.43,90.66,0.0283,0.8507],[425,99.4,81.39,0.0257,1.6634],[430,99.73,91.85,0.0094,0.6156],[435,99.37,91.15,0.0199,0.777],[440,99.91,93.54,0.0033,0.5368],[445,99.27,91.15,0.0257,0.6663],[450,99.27,91.57,0.0266,0.7347],[455,99.43,92.49,0.0161,0.6433],[460,99.3,84.27,0.0263,1.5207],[465,99.52,91.57,0.018,0.6194],[470,99.64,91.57,0.0152,0.7478],[475,99.34,89.54,0.0313,0.9328],[480,99.64,92.35,0.0105,0.7357],[485,99.94,92.98,0.0023,0.6069],[490,100.0,92.98,0.0014,0.6341],[495,99.37,88.97,0.0284,1.1053],[500,99.79,90.59,0.0075,0.8081]],"blocks":[{"label":"Input","shape":"150\u00d7150\u00d73","params":0,"kind":"in"},{"label":"Conv1 + BN","shape":"73\u00d773\u00d764","params":5120,"kind":"conv"},{"label":"Block 2 + Pool","shape":"36\u00d736\u00d764","params":102720,"kind":"conv"},{"label":"Block 3 + Pool","shape":"12\u00d712\u00d7128","params":74368,"kind":"conv"},{"label":"Block 4 (no pool)","shape":"12\u00d712\u00d7256","params":820480,"kind":"conv"},{"label":"Flatten","shape":"36,864","params":0,"kind":"hot"},{"label":"Dense(256)\u00d72","shape":"256","params":9503232,"kind":"hot"},{"label":"Output","shape":"12 classes","params":3084,"kind":"out"}]},"classes":[["Loose Silky-bent",654],["Common Chickweed",611],["Scentless Mayweed",516],["Small-flowered Cranesbill",496],["Fat Hen",475],["Charlock",390],["Sugar beet",385],["Cleavers",287],["Black-grass",263],["Shepherds Purse",231],["Common wheat",221],["Maize",221]]};
+    const state = { metric: 'acc', view: 'both', arch: 'blocks' };
+
+    function fmtParams(n) {
+      if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+      return n ? String(n) : '—';
+    }
+
+    function renderStats() {
+      const items = [
+        { num: '4,750', lbl: 'Labeled images (12 species)' },
+        { num: D.base.best_val_acc.toFixed(2) + '%', lbl: 'Full CNN peak val acc (ep ' + D.base.best_val_epoch + ')' },
+        { num: D.reduced.best_val_acc.toFixed(2) + '%', lbl: 'Reduced CNN peak val acc (ep ' + D.reduced.best_val_epoch + ')' },
+        { num: '7.76M', lbl: 'Full CNN params (4 conv blocks)' },
+        { num: '10.51M', lbl: 'Reduced CNN params (+35.4%)' },
+      ];
+      document.getElementById('stats-strip').innerHTML = items.map(i => `
+        <div class="stat"><div class="stat-num">${i.num}</div><div class="stat-lbl">${i.lbl}</div></div>
+      `).join('');
+    }
+
+    function renderCurves() {
+      const W = 980, H = 310, padL = 52, padR = 20, padT = 18, padB = 34;
+      const isAcc = state.metric === 'acc';
+      const minY = isAcc ? 25 : 0;
+      const maxY = isAcc ? 102 : 2.2;
+      const sx = ep => padL + (ep / 500) * (W - padL - padR);
+      const sy = v => {
+        const clamped = Math.max(minY, Math.min(maxY, v));
+        return H - padB - ((clamped - minY) / (maxY - minY)) * (H - padT - padB);
+      };
+
+      const yTicks = isAcc ? [40, 60, 80, 90, 95, 100] : [0, 0.5, 1.0, 1.5, 2.0];
+      const xTicks = [0, 100, 200, 300, 400, 500];
+
+      const pathFor = (arr, idx) => arr.map((p, i) => `${i === 0 ? 'M' : 'L'}${sx(p[0]).toFixed(1)},${sy(p[idx]).toFixed(1)}`).join(' ');
+
+      const lines = [];
+      const legend = [];
+
+      if (state.view === 'both' || state.view === 'base') {
+        const vi = isAcc ? 2 : 4;
+        const ti = isAcc ? 1 : 3;
+        lines.push(`<path d="${pathFor(D.base.epochs, vi)}" fill="none" stroke="#15803d" stroke-width="2.4"/>`);
+        legend.push(`<span><i class="swatch" style="background:#15803d"></i>Full CNN (val)</span>`);
+        if (state.view === 'base') {
+          lines.push(`<path d="${pathFor(D.base.epochs, ti)}" fill="none" stroke="#86efac" stroke-width="2" stroke-dasharray="5 4"/>`);
+          legend.push(`<span><i class="swatch" style="background:#86efac"></i>Full CNN (train)</span>`);
+        }
+      }
+      if (state.view === 'both' || state.view === 'reduced') {
+        const vi = isAcc ? 2 : 4;
+        const ti = isAcc ? 1 : 3;
+        lines.push(`<path d="${pathFor(D.reduced.epochs, vi)}" fill="none" stroke="#c53030" stroke-width="2.1"/>`);
+        legend.push(`<span><i class="swatch" style="background:#c53030"></i>Reduced CNN (val)</span>`);
+        if (state.view === 'reduced') {
+          lines.push(`<path d="${pathFor(D.reduced.epochs, ti)}" fill="none" stroke="#fca5a5" stroke-width="2" stroke-dasharray="5 4"/>`);
+          legend.push(`<span><i class="swatch" style="background:#fca5a5"></i>Reduced CNN (train)</span>`);
+        }
+      }
+
+      document.getElementById('curve-box').innerHTML = `
+        <svg id="curve-svg" class="chart" viewBox="0 0 ${W} ${H}">
+          ${yTicks.map(t => `<line x1="${padL}" y1="${sy(t)}" x2="${W-padR}" y2="${sy(t)}" stroke="#e2e8f0"/>
+            <text x="${padL-8}" y="${sy(t)+4}" text-anchor="end" font-size="11" fill="#64748b">${isAcc ? t + '%' : t.toFixed(1)}</text>`).join('')}
+          ${xTicks.map(t => `<line x1="${sx(t)}" y1="${padT}" x2="${sx(t)}" y2="${H-padB}" stroke="#f1f5f9"/>
+            <text x="${sx(t)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#64748b">${t}</text>`).join('')}
+          <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#94a3b8" stroke-width="1.5"/>
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#94a3b8" stroke-width="1.5"/>
+          ${lines.join('')}
+          <line id="hover-line" x1="0" y1="${padT}" x2="0" y2="${H-padB}" stroke="#475569" stroke-width="1" stroke-dasharray="3 3" style="display:none"/>
+          <rect id="hit-area" x="${padL}" y="${padT}" width="${W-padL-padR}" height="${H-padT-padB}" fill="transparent" style="cursor:crosshair"/>
+        </svg>`;
+
+      document.getElementById('curve-legend').innerHTML = legend.join('');
+
+      const hit = document.getElementById('hit-area');
+      const hline = document.getElementById('hover-line');
+      hit.addEventListener('mousemove', e => {
+        const rect = hit.getBoundingClientRect();
+        const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const targetEp = Math.round(frac * 500);
+        const nearest = arr => arr.reduce((best, cur) => Math.abs(cur[0] - targetEp) < Math.abs(best[0] - targetEp) ? cur : best);
+        const b = nearest(D.base.epochs);
+        const r = nearest(D.reduced.epochs);
+        hline.setAttribute('x1', sx(b[0]));
+        hline.setAttribute('x2', sx(b[0]));
+        hline.style.display = 'block';
+        const txt = isAcc
+          ? `<strong>Epoch ${b[0]}</strong>Full val: ${b[2]}% (train ${b[1]}%)<br/>Reduced val: ${r[2]}% (train ${r[1]}%)`
+          : `<strong>Epoch ${b[0]}</strong>Full val loss: ${b[4]} (train ${b[3]})<br/>Reduced val loss: ${r[4]} (train ${r[3]})`;
+        showTip(e, txt);
+      });
+      hit.addEventListener('mouseleave', () => { hline.style.display = 'none'; hideTip(); });
+    }
+
+    function renderArch() {
+      const drawBlocks = (title, meta, metaColor, layers) => {
+        const W = 940, H = 195, baseY = 148;
+        const dims = layers.map(L => ({
+          ...L,
+          dx: Math.round(L.d * 0.42),
+          dy: Math.round(L.d * 0.32),
+        }));
+        const gapTotal = (dims.length - 1) * 42;
+        const totalW = dims.reduce((s, L) => s + L.w + L.dx, 0) + gapTotal;
+        let x = Math.round((W - totalW) / 2);
+        const shapes = [];
+        for (let i = 0; i < dims.length; i++) {
+          const L = dims[i];
+          const dx = L.dx, dy = L.dy;
+          const y = baseY - L.h;
+          const top = `${x},${y} ${x+dx},${y-dy} ${x+L.w+dx},${y-dy} ${x+L.w},${y}`;
+          const side = `${x+L.w},${y} ${x+L.w+dx},${y-dy} ${x+L.w+dx},${y+L.h-dy} ${x+L.w},${y+L.h}`;
+          const tip = `<strong>${L.name}</strong>${L.shape}<br/>${L.params}`;
+          shapes.push(`
+            <g class="tensor" data-tip="${tip}" style="cursor:pointer;">
+              <polygon points="${top}" fill="${L.top}" stroke="#1e293b" stroke-width="1.2"/>
+              <polygon points="${side}" fill="${L.side}" stroke="#1e293b" stroke-width="1.2"/>
+              <rect x="${x}" y="${y}" width="${L.w}" height="${L.h}" fill="${L.front}" stroke="#1e293b" stroke-width="1.3"/>
+              <text x="${x + L.w/2}" y="${baseY + 18}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e293b">${L.short}</text>
+              <text x="${x + L.w/2}" y="${baseY + 32}" text-anchor="middle" font-size="9.5" fill="#64748b">${L.sub}</text>
+            </g>
+          `);
+          if (i < dims.length - 1) {
+            const ax1 = x + L.w + dx + 8;
+            const ax2 = ax1 + 22;
+            const ay = baseY - Math.min(L.h, dims[i+1].h) * 0.5;
+            shapes.push(`<line x1="${ax1}" y1="${ay}" x2="${ax2}" y2="${ay}" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3 2"/>`);
+            x = ax2 + 12;
+          }
+        }
+        return `
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:2px 4px 4px;font-size:12.5px;font-weight:800;">
+              <span>${title}</span><span style="color:${metaColor};">${meta}</span>
+            </div>
+            <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${shapes.join('')}</svg>
+          </div>`;
+      };
+
+      const drawNeurons = (title, meta, metaColor, cols) => {
+        const W = 940, H = 200, midY = 86;
+        const stepX = (W - 110) / (cols.length - 1);
+        const nodes = cols.map((c, ci) => {
+          const x = 55 + ci * stepX;
+          const gap = c.n > 8 ? 11 : 16;
+          const totalH = (c.n - 1) * gap;
+          const ys = Array.from({ length: c.n }, (_, i) => midY - totalH / 2 + i * gap);
+          return { ...c, x, ys };
+        });
+
+        const edges = [];
+        for (let i = 0; i < nodes.length - 1; i++) {
+          const A = nodes[i], B = nodes[i + 1];
+          const hot = B.hot || A.hot;
+          const col = hot ? '#dc2626' : '#64748b';
+          const op = hot ? 0.24 : 0.14;
+          const sw = hot ? 1.0 : 0.8;
+          for (const y1 of A.ys) {
+            for (const y2 of B.ys) {
+              edges.push(`<line x1="${A.x}" y1="${y1}" x2="${B.x}" y2="${y2}" stroke="${col}" stroke-opacity="${op}" stroke-width="${sw}"/>`);
+            }
+          }
+        }
+
+        const dots = nodes.map(N => {
+          const tip = `<strong>${N.name}</strong>${N.shape}<br/>${N.params}`;
+          return `<g class="tensor" data-tip="${tip}" style="cursor:pointer;">
+            ${N.ys.map(y => `<circle cx="${N.x}" cy="${y}" r="${N.r || 5}" fill="${N.fill}" stroke="#1e293b" stroke-width="1.2"/>`).join('')}
+            <text x="${N.x}" y="170" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e293b">${N.short}</text>
+            <text x="${N.x}" y="184" text-anchor="middle" font-size="9.5" fill="${N.hot ? '#c53030' : '#64748b'}" font-weight="${N.hot ? 700 : 400}">${N.sub}</text>
+          </g>`;
+        }).join('');
+
+        return `
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:2px 4px 4px;font-size:12.5px;font-weight:800;">
+              <span>${title}</span><span style="color:${metaColor};">${meta}</span>
+            </div>
+            <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+              ${edges.join('')}${dots}
+            </svg>
+          </div>`;
+      };
+
+      const fullB = [
+        { name:'Input', short:'150×150', sub:'×3', w:10, h:112, d:10, front:'#bae6fd', top:'#e0f2fe', side:'#7dd3fc', params:'0 params', shape:'150×150×3' },
+        { name:'Conv1 + BN', short:'73×73', sub:'×64', w:16, h:92, d:18, front:'#bbf7d0', top:'#dcfce7', side:'#86efac', params:'5,120 params', shape:'73×73×64' },
+        { name:'Block 2 + Pool', short:'36×36', sub:'×64', w:20, h:70, d:22, front:'#86efac', top:'#bbf7d0', side:'#4ade80', params:'102,720 params', shape:'36×36×64' },
+        { name:'Block 3 + Pool', short:'12×12', sub:'×128', w:26, h:48, d:30, front:'#4ade80', top:'#86efac', side:'#22c55e', params:'74,368 params', shape:'12×12×128' },
+        { name:'Block 4 + Pool', short:'4×4', sub:'×256', w:34, h:32, d:40, front:'#22c55e', top:'#4ade80', side:'#16a34a', params:'820,480 params', shape:'4×4×256' },
+        { name:'Block 5 + Pool', short:'1×1', sub:'×512', w:44, h:22, d:50, front:'#16a34a', top:'#22c55e', side:'#15803d', params:'6,425,088 params', shape:'1×1×512' },
+        { name:'Flatten', short:'Flat', sub:'512', w:8, h:38, d:8, front:'#cbd5e1', top:'#e2e8f0', side:'#94a3b8', params:'0 params', shape:'512' },
+        { name:'4× Dense(256)', short:'Dense', sub:'329K', w:14, h:32, d:12, front:'#fde68a', top:'#fef3c7', side:'#fcd34d', params:'328,704 params', shape:'256' },
+        { name:'Output', short:'Out', sub:'12', w:10, h:20, d:8, front:'#ddd6fe', top:'#ede9fe', side:'#c4b5fd', params:'3,084 params', shape:'12 classes' },
+      ];
+
+      const redB = [
+        { name:'Input', short:'150×150', sub:'×3', w:10, h:112, d:10, front:'#bae6fd', top:'#e0f2fe', side:'#7dd3fc', params:'0 params', shape:'150×150×3' },
+        { name:'Conv1 + BN', short:'73×73', sub:'×64', w:16, h:92, d:18, front:'#bbf7d0', top:'#dcfce7', side:'#86efac', params:'5,120 params', shape:'73×73×64' },
+        { name:'Block 2 + Pool', short:'36×36', sub:'×64', w:20, h:70, d:22, front:'#86efac', top:'#bbf7d0', side:'#4ade80', params:'102,720 params', shape:'36×36×64' },
+        { name:'Block 3 + Pool', short:'12×12', sub:'×128', w:26, h:48, d:30, front:'#4ade80', top:'#86efac', side:'#22c55e', params:'74,368 params', shape:'12×12×128' },
+        { name:'Block 4 (no pool)', short:'12×12', sub:'×256', w:36, h:48, d:40, front:'#22c55e', top:'#4ade80', side:'#16a34a', params:'820,480 params', shape:'12×12×256' },
+        { name:'Flatten (72× bigger!)', short:'Flat', sub:'36,864', w:14, h:118, d:10, front:'#fca5a5', top:'#fecaca', side:'#f87171', params:'0 params', shape:'36,864' },
+        { name:'Dense(256)×2', short:'Dense', sub:'9.50M', w:56, h:88, d:22, front:'#ef4444', top:'#f87171', side:'#dc2626', params:'9,503,232 params (90.4%)', shape:'256' },
+        { name:'Output', short:'Out', sub:'12', w:10, h:20, d:8, front:'#ddd6fe', top:'#ede9fe', side:'#c4b5fd', params:'3,084 params', shape:'12 classes' },
+      ];
+
+      const fullN = [
+        { name:'Input', short:'Input', sub:'150×150×3', n:6, fill:'#7dd3fc', params:'0 params', shape:'150×150×3' },
+        { name:'Conv1', short:'Conv1', sub:'64 ch', n:5, fill:'#86efac', params:'5,120 params', shape:'73×73×64' },
+        { name:'Block 2', short:'Block 2', sub:'64 ch', n:5, fill:'#4ade80', params:'102,720 params', shape:'36×36×64' },
+        { name:'Block 3', short:'Block 3', sub:'128 ch', n:6, fill:'#22c55e', params:'74,368 params', shape:'12×12×128' },
+        { name:'Block 4', short:'Block 4', sub:'256 ch', n:7, fill:'#16a34a', params:'820,480 params', shape:'4×4×256' },
+        { name:'Block 5', short:'Block 5', sub:'512 ch', n:8, fill:'#15803d', params:'6,425,088 params', shape:'1×1×512' },
+        { name:'Flatten', short:'Flat', sub:'512', n:4, fill:'#cbd5e1', params:'0 params', shape:'512 units' },
+        { name:'4× Dense(256)', short:'Dense×4', sub:'329K', n:5, fill:'#fcd34d', params:'328,704 params', shape:'256 units' },
+        { name:'Output', short:'Out', sub:'12', n:4, fill:'#c4b5fd', params:'3,084 params', shape:'12 classes' },
+      ];
+
+      const redN = [
+        { name:'Input', short:'Input', sub:'150×150×3', n:6, fill:'#7dd3fc', params:'0 params', shape:'150×150×3' },
+        { name:'Conv1', short:'Conv1', sub:'64 ch', n:5, fill:'#86efac', params:'5,120 params', shape:'73×73×64' },
+        { name:'Block 2', short:'Block 2', sub:'64 ch', n:5, fill:'#4ade80', params:'102,720 params', shape:'36×36×64' },
+        { name:'Block 3', short:'Block 3', sub:'128 ch', n:6, fill:'#22c55e', params:'74,368 params', shape:'12×12×128' },
+        { name:'Block 4 (no pool)', short:'Block 4', sub:'256 ch', n:7, fill:'#16a34a', params:'820,480 params', shape:'12×12×256' },
+        { name:'Flatten', short:'Flat', sub:'36,864!', n:13, r:4, hot:true, fill:'#f87171', params:'0 params', shape:'36,864 units (72× bigger)' },
+        { name:'Dense(256)×2', short:'Dense×2', sub:'9.50M!', n:9, r:5, hot:true, fill:'#ef4444', params:'9,503,232 params (90.4%)', shape:'256 units' },
+        { name:'Output', short:'Out', sub:'12', n:4, fill:'#c4b5fd', params:'3,084 params', shape:'12 classes' },
+      ];
+
+      document.getElementById('arch-stage').innerHTML = state.arch === 'blocks'
+        ? drawBlocks('Full CNN', '7.76M params · 95.72% peak', '#15803d', fullB) +
+          '<div style="border-top:1px dashed #94a3b8;margin:4px 0 12px;"></div>' +
+          drawBlocks('Reduced CNN', '10.51M params · 93.54% peak', '#c53030', redB)
+        : drawNeurons('Full CNN (stylized)', '7.76M params · 95.72% peak', '#15803d', fullN) +
+          '<div style="border-top:1px dashed #94a3b8;margin:4px 0 12px;"></div>' +
+          drawNeurons('Reduced CNN (stylized)', '10.51M params · 93.54% peak', '#c53030', redN);
+
+      document.querySelectorAll('.tensor').forEach(el => {
+        el.addEventListener('mousemove', e => showTip(e, el.dataset.tip));
+        el.addEventListener('mouseleave', hideTip);
+      });
+    }
+
+    function renderParams() {
+      const row = (m) => {
+        const cPct = (m.conv_params / m.total_params) * 100;
+        const dPct = (m.dense_params / m.total_params) * 100;
+        return `<div class="param-bar-wrap">
+          <div class="param-lbl"><span>${m.name}</span><span>${fmtParams(m.total_params)}</span></div>
+          <div class="bar-track" style="height:24px;">
+            <div class="bar-fill" style="width:${cPct}%; background:#15803d;" title="Conv: ${cPct.toFixed(1)}%"></div>
+            <div class="bar-fill" style="width:${dPct}%; background:#c53030;" title="Dense: ${dPct.toFixed(1)}%"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:11.5px; color:#64748b; margin-top:4px;">
+            <span>Conv + BN: <strong>${fmtParams(m.conv_params)}</strong> (${cPct.toFixed(1)}%)</span>
+            <span>Dense head: <strong>${fmtParams(m.dense_params)}</strong> (${dPct.toFixed(1)}%)</span>
+          </div>
+        </div>`;
+      };
+      document.getElementById('param-box').innerHTML = row(D.base) + row(D.reduced) +
+        `<div class="legend"><span><i class="swatch" style="background:#15803d;height:10px;border-radius:3px;"></i>Conv / BatchNorm</span><span><i class="swatch" style="background:#c53030;height:10px;border-radius:3px;"></i>Dense Classifier Head</span></div>`;
+    }
+
+    function renderClasses() {
+      const maxC = Math.max(...D.classes.map(c => c[1]));
+      document.getElementById('class-box').innerHTML = D.classes.map(([name, cnt]) => {
+        const w = (cnt / maxC) * 100;
+        return `<div class="bar-row">
+          <div>${name}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${w}%; background:#0284c7;"></div></div>
+          <div class="bar-val">${cnt}</div>
+        </div>`;
+      }).join('');
+    }
+
+    const tip = document.getElementById('tooltip');
+    function showTip(e, html) {
+      tip.innerHTML = html;
+      tip.style.display = 'block';
+      tip.style.left = Math.min(window.innerWidth - 255, e.clientX + 14) + 'px';
+      tip.style.top = Math.min(window.innerHeight - 100, e.clientY + 14) + 'px';
+    }
+    function hideTip() { tip.style.display = 'none'; }
+
+    document.querySelectorAll('#metric-tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#metric-tabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.metric = btn.dataset.m;
+        renderCurves();
+      });
+    });
+
+    document.querySelectorAll('#arch-tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#arch-tabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.arch = btn.dataset.a;
+        renderArch();
+      });
+    });
+
+    document.querySelectorAll('#model-tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#model-tabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.view = btn.dataset.v;
+        renderCurves();
+      });
+    });
+
+    renderStats();
+    renderCurves();
+    renderArch();
+    renderParams();
+    renderClasses();
+  </script>
+</body>
+</html>

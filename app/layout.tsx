@@ -7,10 +7,12 @@ const display = Space_Grotesk({
   variable: "--font-display",
   weight: ["500", "600", "700"],
 });
+
 const body = Inter({
   subsets: ["latin"],
   variable: "--font-body",
 });
+
 const mono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
@@ -18,13 +20,13 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Soumil Baldota — Systems & Kernel Engineer",
+  title: "Soumil Baldota",
   description:
-    "The journey of Soumil Baldota — from a Mars-rover CV system and CERN, to on-device ML at Samsung, industrial infra at Maximl, kernel research at Columbia, and per-cgroup eBPF accounting on Cloudflare's edge.",
+    "Systems and kernel engineer working on Linux, eBPF, confidential computing, and ML systems.",
   openGraph: {
-    title: "Soumil Baldota — Systems & Kernel Engineer",
+    title: "Soumil Baldota",
     description:
-      "A scrollable journey through the work: Mars rover, CERN, Samsung, Maximl, Columbia, Cloudflare.",
+      "Systems and kernel engineer. Writing, research, and experience.",
     type: "website",
   },
 };
@@ -38,7 +40,7 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light');}catch(e){}})();",
+              "(function(){try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}})();",
           }}
         />
         {children}

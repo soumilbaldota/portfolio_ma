@@ -1,0 +1,86 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { SiteNav } from "../../components/SiteNav";
+import { blogs, getBlogBySlug, readBlogMarkdown } from "../../content/blogs";
+
+export function generateStaticParams() {
+  return blogs.map((b) => ({ slug: b.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getBlogBySlug(slug);
+  if (!post) return { title: "Not found" };
+  return { title: `${post.title} - Soumil Baldota` };
+}
+
+export default async function BlogPostPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const post = getBlogBySlug(slug);
+  if (!post) notFound();
+
+  const markdown = readBlogMarkdown(post.file);
+
+  return (
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      <SiteNav />
+      <main className="mx-auto max-w-[780px] px-5 pt-12 pb-24">
+        <Link
+          href="/writing"
+          className="inline-block font-mono-ui text-[12px] text-[var(--muted)] hover:text-[var(--ink)] mb-6"
+        >
+          ← All writing
+        </Link>
+
+        <header className="pb-6 mb-8 border-b border-[var(--hair)]">
+          <div className="font-mono-ui text-[12px] text-[var(--faint)] mb-2">
+            {post.date}
+          </div>
+          <h1 className="font-display text-[clamp(1.75rem,3.6vw,2.45rem)] font-semibold tracking-[-0.025em] leading-[1.12] text-[var(--ink)]">
+            {post.title}
+          </h1>
+          {post.reportHref && (
+            <div className="mt-4">
+              <a
+                href={post.reportHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-brd)] bg-[var(--accent-soft)] px-3.5 py-1.5 text-[13px] font-medium text-[var(--accent)] hover:opacity-90 transition-opacity"
+              >
+                {post.reportLabel ?? "Open interactive report"} ↗
+              </a>
+            </div>
+          )}
+        </header>
+
+        {post.videoUrl && (
+          <div className="mb-8">
+            <video
+              controls
+              playsInline
+              preload="metadata"
+              className="w-full rounded-xl border border-[var(--hair)] bg-[#171717]"
+            >
+              <source src={post.videoUrl} type="video/mp4" />
+            </video>
+          </div>
+        )}
+
+        <article className="blog-prose">
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{markdown}</ReactMarkdown>
+        </article>
+      </main>
+    </div>
+  );
+}

@@ -14,7 +14,7 @@ export const profile = {
   blurb:
     "I build software that lives close to the metal, kernels, eBPF, and the edge.",
   location: "New York City, NY",
-  email: "ssb2234@columbia.edu",
+  email: "soumil.b@columbia.edu",
   phone: "+1 (646) 326-8135",
   phoneHref: "+16463268135",
   linkedin: "https://linkedin.com/in/soumilbaldota",
