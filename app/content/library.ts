@@ -48,7 +48,7 @@ export const education: Education[] = [
     school: "SRM Institute of Science and Technology",
     location: "India",
     degree: "B.Tech, CS & Big Data Analytics",
-    gpa: "9.56 / 10 (3.84 / 4.0)",
+    gpa: "3.84/4.0",
     dates: "Aug 2020 – May 2024",
     note: "Dean's Scholarship for academic excellence",
     logo: "/logos/clean/srm.png",
