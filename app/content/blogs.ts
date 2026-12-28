@@ -76,7 +76,7 @@ export const blogs: BlogMeta[] = [
   },
   {
     slug: "zoomferous",
-    title: "We Tilted a Laptop at a Notebook and Won First Place",
+    title: "We Tilted a Laptop and Won First Place",
     date: "Jul 17, 2021",
     file: "zoomferous.md",
     videoUrl:
