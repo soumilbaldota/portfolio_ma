@@ -108,8 +108,18 @@ export default function Home() {
                   {job.dates}
                 </div>
                 <div>
-                  <h3 className="text-[15.5px] font-semibold text-[var(--ink)]">
-                    {job.company}
+                  <h3 className="flex items-center gap-2 text-[15.5px] font-semibold text-[var(--ink)]">
+                    {job.logo && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={job.logo}
+                        alt={`${job.company} logo`}
+                        className={`object-contain shrink-0 ${
+                          job.logoWide ? "h-[11px] w-auto" : "h-[18px] w-[18px]"
+                        } ${job.logoInvertDark ? "logo-invert" : "logo-blue-pop"}`}
+                      />
+                    )}
+                    <span>{job.company}</span>
                   </h3>
                   <div className="text-[13.5px] text-[var(--muted)] mt-0.5">
                     {job.role} · {job.location}
@@ -135,8 +145,16 @@ export default function Home() {
                   {edu.dates}
                 </div>
                 <div>
-                  <h3 className="text-[15.5px] font-semibold text-[var(--ink)]">
-                    {edu.school}
+                  <h3 className="flex items-center gap-2 text-[15.5px] font-semibold text-[var(--ink)]">
+                    {edu.logo && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={edu.logo}
+                        alt={`${edu.school} logo`}
+                        className="h-[18px] w-[18px] object-contain shrink-0 logo-blue-pop"
+                      />
+                    )}
+                    <span>{edu.school}</span>
                   </h3>
                   <div className="text-[14px] text-[var(--prose)] mt-0.5">
                     {edu.degree} · {edu.gpa}

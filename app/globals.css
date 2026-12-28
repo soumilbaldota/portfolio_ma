@@ -30,6 +30,14 @@ html.dark {
   --accent-brd: rgba(96, 165, 250, 0.35);
 }
 
+html.dark .logo-invert {
+  filter: invert(0.92);
+}
+
+html.dark .logo-blue-pop {
+  filter: brightness(1.18) saturate(1.15);
+}
+
 * {
   box-sizing: border-box;
 }

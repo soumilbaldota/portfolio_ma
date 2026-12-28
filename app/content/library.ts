@@ -31,6 +31,7 @@ export type Education = {
   gpa: string;
   dates: string;
   note?: string;
+  logo?: string;
 };
 
 export const education: Education[] = [
@@ -41,6 +42,7 @@ export const education: Education[] = [
     gpa: "3.7 / 4.0",
     dates: "Aug 2025 – Dec 2026",
     note: "Operating Systems Research @ Software Systems Lab",
+    logo: "/logos/clean/columbia.png",
   },
   {
     school: "SRM Institute of Science and Technology",
@@ -49,6 +51,7 @@ export const education: Education[] = [
     gpa: "9.56 / 10 (3.84 / 4.0)",
     dates: "Aug 2020 – May 2024",
     note: "Dean's Scholarship for academic excellence",
+    logo: "/logos/clean/srm.png",
   },
 ];
 
@@ -60,6 +63,9 @@ export type Experience = {
   dates: string;
   // which scene sprite opens this role
   sprite: string;
+  logo?: string;
+  logoInvertDark?: boolean;
+  logoWide?: boolean;
   // short one-liner for the shell / cards
   summary: string;
   bullets: string[];
@@ -75,6 +81,7 @@ export const experience: Experience[] = [
     role: "Systems Engineer · Performance / MAPS Team",
     dates: "Starting Jan 4, 2027",
     sprite: "cloudflare",
+    logo: "/logos/clean/cloudflare.png",
     summary:
       "Joining full-time on the Performance / MAPS team.",
     bullets: [],
@@ -87,6 +94,7 @@ export const experience: Experience[] = [
     role: "Software Engineering Intern · Performance Team",
     dates: "May 2026 – Aug 2026",
     sprite: "cloudflare",
+    logo: "/logos/clean/cloudflare.png",
     summary:
       "Per-cgroup network accounting in Rust + eBPF for the edge, on track to sit in the path of all Cloudflare traffic (~103B req/day).",
     bullets: [
@@ -117,8 +125,9 @@ export const experience: Experience[] = [
     company: "Columbia University",
     location: "New York City, NY",
     role: "Graduate Student Researcher · Software Systems Lab",
-    dates: "Jan 2026 – Dec 2026",
+    dates: "Jan 2026 – Present",
     sprite: "tux",
+    logo: "/logos/clean/columbia.png",
     summary:
       "Fast container forking in a custom Linux kernel + Kata Containers; extending it to ARM CCA confidential-compute Realms.",
     bullets: [
@@ -141,6 +150,8 @@ export const experience: Experience[] = [
     role: "Software Engineer (Intern → Full-time)",
     dates: "Jun 2023 – Jul 2025",
     sprite: "oilplant",
+    logo: "/logos/clean/maximl.png",
+    logoInvertDark: true,
     summary:
       "Backend + infra for an industrial-plant SaaS: a job-processing library across 90% of services, multi-tenancy, and big latency wins.",
     bullets: [
@@ -176,6 +187,8 @@ export const experience: Experience[] = [
     role: "Machine Learning Intern",
     dates: "Nov 2022 – Jun 2023",
     sprite: "samsung",
+    logo: "/logos/clean/samsung.png",
+    logoWide: true,
     summary:
       "Multi-modal document classification for mobile devices, 95% accuracy with real-time inference.",
     bullets: [
@@ -191,6 +204,7 @@ export const experience: Experience[] = [
     role: "Open Source Contributor",
     dates: "Jun 2022 – Sep 2022",
     sprite: "cern",
+    logo: "/logos/clean/cern.png",
     summary:
       "Code-generation bridge between AidaSoft/podio and Julia for high-energy-physics data pipelines.",
     bullets: [
