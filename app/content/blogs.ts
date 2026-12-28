@@ -29,6 +29,8 @@ export const blogs: BlogMeta[] = [
     title: "Forking a Secret Without Reading It",
     date: "Aug 30, 2026",
     file: "forking-a-secret-without-reading-it.md",
+    reportHref: "/reports/rcsm-realm-fork.html",
+    reportLabel: "Architecture & Sequence Diagrams",
   },
   {
     slug: "simamba",

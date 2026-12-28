@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forking a Secret Without Reading It</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Patrick+Hand&display=swap">
+  <style>
+    :root {
+      --bg: #f3f6f9;
+      --card: #ffffff;
+      --stage: #dbeaf2;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0284c7;
+      --realm: #1d4ed8;
+      --ns: #c2410c;
+      --shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    .page { max-width: 980px; margin: 0 auto; padding: 26px 20px 64px; }
+    .topnav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; font-size: 13px; font-weight: 600; gap: 10px; flex-wrap: wrap; }
+    .topnav a { color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); }
+    .topnav a:hover { color: var(--ink); border-color: #cbd5e1; }
+    article.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 34px 36px; box-shadow: var(--shadow); }
+    h1 { margin: 0 0 16px; font-size: clamp(26px, 4vw, 36px); letter-spacing: -0.025em; line-height: 1.15; }
+    h2 { margin: 28px 0 10px; font-size: 21px; letter-spacing: -0.015em; }
+    p { margin: 0 0 14px; font-size: 15.5px; color: #334155; }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; color: #334155; font-size: 15.5px; }
+    li { margin-bottom: 7px; }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 26px 0; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.87em; background: #f1f5f9; padding: 2px 5px; border-radius: 5px; color: #0f172a; }
+    .stage { background: var(--stage); border: 1px solid #cbd5e1; border-radius: 14px; padding: 14px 16px; margin: 18px 0; overflow-x: auto; }
+    .cap { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+    .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 16px 0; }
+    .sbox { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: #f8fafc; font-size: 14.5px; }
+    .sbox h3 { margin: 0 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .sbox.ns h3 { color: var(--ns); }
+    .sbox.realm h3 { color: var(--realm); }
+    .sbox ul { margin: 0; padding-left: 18px; font-size: 14px; }
+    @media (max-width: 640px) { article.card { padding: 22px 18px; } }
+  
+    .realm { color: #1d4ed8; }
+    .ns { color: #c2410c; }
+    .fig {
+      background-color: #ffffff;
+      background-image: radial-gradient(rgba(30, 41, 59, 0.08) 1px, transparent 1.2px);
+      background-size: 20px 20px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+    .fig svg { display: block; width: 100%; min-width: 720px; height: auto; color: #1e293b; font-family: "Patrick Hand", "Segoe Print", "Comic Sans MS", cursive; }
+    .fig svg text { fill: currentColor; font-size: 15.5px; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+    .fig svg .t { font-size: 19px; }
+    .fig svg .s { font-size: 14px; }
+    .fig svg .code { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 11.5px; }
+    .fig svg .code.xs { font-size: 10.5px; }
+    .fig svg .hd { font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .12em; }
+    .fig svg .hatch { opacity: .5; }
+    .fig svg .mut, .fig svg .c-mut { color: #64748b; }
+    .fig svg .c-realm { color: #1d4ed8; }
+    .fig svg .c-ns { color: #c2410c; }
+    .fig svg .rk { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+    .fig svg .rk.dash { stroke-dasharray: 6 5; }
+    .fig svg .rk[data-fill="realm"] { fill: rgba(29, 78, 216, 0.08); }
+    .fig svg .rk[data-fill="ns"] { fill: rgba(194, 65, 12, 0.08); }
+    .fig svg .rk[data-solid] { fill: #ffffff; }
+    .fig svg polyline.arrow { marker-end: url(#ah); }
+    .fig svg polyline.both { marker-start: url(#ah); marker-end: url(#ah); }
+    #ah path { fill: none; stroke: #1e293b; stroke-width: 1.5; }
+    figure { margin: 18px 0 22px; }
+    figcaption { font-size: 13px; line-height: 1.5; color: #64748b; margin-top: 8px; }
+    figcaption b { color: #1e293b; }
+
+  </style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="ah" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M1,1.5 L11,6 L1,10.5"></path>
+    </marker>
+  </defs>
+</svg>
+  <div class="page">
+    <nav class="topnav">
+      <a href="blogs.html">← All Blogs</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="rcsm-host-linux/">rcsm-host-linux ↗</a>
+        <a href="rcsm-rmm/">rcsm-rmm ↗</a>
+      </div>
+    </nav>
+    <article class="card">
+      <h1>Forking a Secret Without Reading It</h1>
+      <p>Here is a fun contradiction to spend a summer on: <strong>clone a running confidential task into a brand-new confidential Realm, let the untrusted host kernel orchestrate the whole thing, and make sure the host never gets to read a single byte of memory or a single register along the way.</strong></p>
+      <p>That is what <code>syscall(504)</code> does across <code>rcsm-host-linux</code> and <code>rcsm-rmm</code>. On <a href="https://www.arm.com/architecture/security-features/arm-confidential-compute-architecture" target="_blank" rel="noopener">Arm CCA</a>, the host sits in Normal World (NS-EL1) and physically cannot touch Realm memory without tripping a granule protection fault in the GPT. It allocates every page the child will own, issues every RMI, and schedules both tasks, yet it has to stay completely blind to what it is copying.</p>
+      <p>The source Realm consents from inside, the RMM copies each page between two Realm-owned pages, and the child wakes up from a register capsule the host cannot open, returning <code>x0 = 0</code> while the parent gets the child's PID.</p>
+      <hr />
+
+      <h2>One Door Into the Realm</h2>
+      <p>A Realm task never <code>eret</code>s to user mode on the host. Where Linux would return to EL0, <code>ret_to_user</code> calls <code>rc_os_enter_realm()</code>, issuing one SMC (<code>SMC_RMM_PICO_ENTER</code>, FID 79) that returns only when the task traps again.</p>
+      <p><strong>MOS</strong>, the per-task OS, used to live at Realm EL1. Linking it directly into the RMM at R-EL2 with <code>HCR_TGE</code> set made life much cleaner: MOS's RSI calls are plain C calls into the RMM, and nothing host-owned has to be mapped into the Realm. A forked child maps <strong>zero</strong> Non-secure pages.</p>
+      <p>Host and RMM coordinate through three shared Non-secure structures: the per-Realm <code>async command ring</code>, a per-CPU <code>sync command page</code>, and a per-task <code>ptsk_ee</code>. Because the host can rewrite them at any moment, the RMM treats everything inside them as hostile and copies commands out before validating them.</p>
+      <figure>
+    <div class="fig">
+      <svg class="sketch" viewBox="0 0 1000 600" role="img" aria-label="Host Linux reaches the Realm only through SMCs routed by TF-A to the RMM; MOS runs inside the RMM and enters Realm tasks at EL0; three kinds of Non-secure page are shared between host and RMM.">
+        <text class="hd mut" x="235" y="30" text-anchor="middle">NORMAL WORLD</text>
+        <text class="hd mut" x="735" y="30" text-anchor="middle">REALM WORLD</text>
+        <polyline class="rk dash c-mut" points="470,40 470,506"></polyline>
+
+        <rect class="rk dash c-mut" x="40" y="56" width="390" height="90" data-rough="0.8"></rect>
+        <text class="s mut" x="235" y="95" text-anchor="middle">host EL0: ordinary processes only</text>
+        <text class="code mut" x="235" y="120" text-anchor="middle">a Realm task never erets here</text>
+
+        <rect class="rk" x="510" y="50" width="215" height="100" data-fill="realm"></rect>
+        <text x="617" y="80" text-anchor="middle">source task</text>
+        <text class="code" x="617" y="104" text-anchor="middle">Realm A · R-EL0</text>
+        <text class="code" x="617" y="126" text-anchor="middle">calls syscall(504)</text>
+
+        <rect class="rk" x="745" y="50" width="215" height="100" data-fill="realm"></rect>
+        <text x="852" y="80" text-anchor="middle">child task</text>
+        <text class="code" x="852" y="104" text-anchor="middle">Realm B · R-EL0</text>
+        <text class="code" x="852" y="126" text-anchor="middle">resumes with x0 = 0</text>
+
+        <rect class="rk" x="40" y="190" width="390" height="200"></rect>
+        <text class="t" x="62" y="222">Host Linux · NS-EL1</text>
+        <text class="s" x="62" y="254">fork syscall and validation</text>
+        <text class="code mut" x="62" y="273">rcsm/realm-fork.c</text>
+        <text class="s" x="62" y="302">prepare(): build, BEGIN, copy, SEAL</text>
+        <text class="code mut" x="62" y="321">rcsm_realm_fork_prepare()</text>
+        <text class="s" x="62" y="350">return-to-user enters the Realm</text>
+        <text class="code mut" x="62" y="369">entry.S → rc_os_enter_realm()</text>
+
+        <rect class="rk" x="510" y="190" width="450" height="200"></rect>
+        <text class="t" x="530" y="222">RMM · R-EL2</text>
+
+        <rect class="rk" x="530" y="240" width="190" height="112"></rect>
+        <text x="625" y="266" text-anchor="middle">MOS</text>
+        <text class="s" x="625" y="288" text-anchor="middle">task contexts, traps,</text>
+        <text class="s" x="625" y="306" text-anchor="middle">capsule export</text>
+        <text class="code mut" x="625" y="336" text-anchor="middle">src/mos/mos.c</text>
+
+        <rect class="rk" x="770" y="240" width="170" height="112"></rect>
+        <text x="855" y="266" text-anchor="middle">fork handlers</text>
+        <text class="s" x="855" y="288" text-anchor="middle">consent, allowlist,</text>
+        <text class="s" x="855" y="306" text-anchor="middle">copy, seal, gate</text>
+        <text class="code mut" x="855" y="336" text-anchor="middle">src/rcsm/fork.c</text>
+
+        <polyline class="rk arrow" points="722,296 766,296"></polyline>
+        <text class="s mut" x="745" y="378" text-anchor="middle">RSI 31-33: C calls</text>
+
+        <polyline class="rk arrow" points="590,152 590,238"></polyline>
+        <polyline class="rk arrow" points="660,238 660,152"></polyline>
+        <text class="s" x="582" y="176" text-anchor="end">trap: SVC, abort</text>
+        <text class="s" x="668" y="176">eret: run_realm()</text>
+
+        <rect class="rk c-ns" x="300" y="430" width="340" height="64" data-fill="ns"></rect>
+        <text class="s" x="470" y="455" text-anchor="middle">Non-secure pages both sides use</text>
+        <text class="code" x="470" y="478" text-anchor="middle">async ring · sync page · ptsk_ee</text>
+
+        <polyline class="rk both" points="235,392 235,462 298,462"></polyline>
+        <text class="s" x="243" y="418">commands, results</text>
+        <polyline class="rk both" points="700,392 700,462 642,462"></polyline>
+        <text class="s" x="708" y="418">drains, writes exits</text>
+
+        <rect class="rk" x="40" y="530" width="920" height="56"></rect>
+        <text class="t" x="62" y="565">TF-A · EL3</text>
+        <text class="s" x="180" y="564">routes SMCs; owns the GPT, which says which world may touch each physical page</text>
+
+        <polyline class="rk arrow" points="100,392 100,528"></polyline>
+        <text class="s" x="110" y="512">SMC: FID 79 entry, RMIs</text>
+        <polyline class="rk arrow" points="900,528 900,392"></polyline>
+        <text class="s" x="890" y="512" text-anchor="end">dispatched to the RMM</text>
+      </svg>
+    </div>
+    <figcaption><b>The host reaches a Realm only through SMCs.</b> Running a task is always FID 79 (<code>SMC_RMM_PICO_ENTER</code>). Building, freezing and copying use ordinary RMIs. MOS and the fork handlers are compiled into the same RMM image, and one copy of MOS serves every Realm.</figcaption>
+  </figure>
+      <figure>
+    <div class="fig">
+      <svg class="sketch" viewBox="0 0 1000 520" role="img" aria-label="The host writes commands into an async ring and a per-CPU sync command page; the RMM drains the ring and reads the command on SMC 79; a per-task ptsk_ee page carries exit reasons and the consent handle in both directions.">
+        <rect class="rk" x="30" y="30" width="220" height="470"></rect>
+        <text class="t" x="140" y="62" text-anchor="middle">Host Linux</text>
+        <rect class="rk" x="750" y="30" width="220" height="470"></rect>
+        <text class="t" x="860" y="62" text-anchor="middle">RMM + MOS</text>
+
+        <text class="s c-ns" x="330" y="96">async command ring · one per Realm</text>
+        <rect class="rk c-ns" x="330" y="106" width="340" height="86" data-fill="ns"></rect>
+        <rect class="rk" x="348" y="120" width="38" height="26" data-rough="0.5" data-solid=""></rect>
+        <rect class="rk" x="386" y="120" width="38" height="26" data-rough="0.5" data-solid=""></rect>
+        <rect class="rk" x="424" y="120" width="38" height="26" data-rough="0.5" data-solid=""></rect>
+        <rect class="rk" x="462" y="120" width="38" height="26" data-rough="0.5" data-solid=""></rect>
+        <rect class="rk" x="500" y="120" width="38" height="26" data-rough="0.5" data-solid=""></rect>
+        <rect class="rk" x="538" y="120" width="38" height="26" data-rough="0.5" data-solid=""></rect>
+        <rect class="rk" x="576" y="120" width="38" height="26" data-rough="0.5" data-solid=""></rect>
+        <rect class="rk" x="614" y="120" width="38" height="26" data-rough="0.5" data-solid=""></rect>
+        <text class="code xs" x="367" y="138" text-anchor="middle">state</text>
+        <text class="code xs" x="405" y="138" text-anchor="middle">fid</text>
+        <text class="code xs" x="443" y="138" text-anchor="middle">a0</text>
+        <text class="code xs" x="481" y="138" text-anchor="middle">a1</text>
+        <text class="code xs" x="519" y="138" text-anchor="middle">a2</text>
+        <text class="code xs" x="557" y="138" text-anchor="middle">a3</text>
+        <text class="code xs" x="595" y="138" text-anchor="middle">a4</text>
+        <text class="code xs" x="633" y="138" text-anchor="middle">a5</text>
+        <text class="code" x="500" y="174" text-anchor="middle">RC_REDY stored last · MOS sets RC_FREE</text>
+        <text class="code xs mut" x="500" y="212" text-anchor="middle">P = rcb_async_pos (host) · C = async_pos (RMM memory)</text>
+
+        <text class="code" x="140" y="140" text-anchor="middle">rc_batching_async_commands()</text>
+        <text class="s" x="140" y="162" text-anchor="middle">write a record; no call</text>
+        <text class="code" x="860" y="140" text-anchor="middle">process_async_command_queue()</text>
+        <text class="s" x="860" y="162" text-anchor="middle">run records up to sequence</text>
+        <polyline class="rk arrow" points="252,150 328,150"></polyline>
+        <text class="s" x="290" y="141" text-anchor="middle">write</text>
+        <polyline class="rk both" points="672,150 748,150"></polyline>
+        <text class="s" x="710" y="141" text-anchor="middle">read, free</text>
+
+        <text class="s c-ns" x="330" y="262">sync command page · one slot per CPU</text>
+        <rect class="rk c-ns" x="330" y="272" width="340" height="74" data-fill="ns"></rect>
+        <text class="code" x="346" y="302">host: command, rec_addr, sequence, args[5]</text>
+        <text class="code" x="346" y="328">RMM:  status, results[3]</text>
+
+        <text class="code" x="140" y="302" text-anchor="middle">rmm_pico_enter()</text>
+        <text class="s" x="140" y="324" text-anchor="middle">fill the slot, SMC 79 with its PA</text>
+        <text class="code" x="860" y="302" text-anchor="middle">smc_pico_enter()</text>
+        <text class="s" x="860" y="324" text-anchor="middle">copy out, validate, run</text>
+        <polyline class="rk arrow" points="252,310 328,310"></polyline>
+        <text class="s" x="290" y="301" text-anchor="middle">fill</text>
+        <polyline class="rk both" points="672,310 748,310"></polyline>
+        <text class="s" x="710" y="301" text-anchor="middle">read, status</text>
+
+        <text class="s c-ns" x="330" y="396">ptsk_ee · one per task</text>
+        <rect class="rk c-ns" x="330" y="406" width="340" height="84" data-fill="ns"></rect>
+        <text class="code" x="346" y="432">host → exit_type, x0 (syscall result)</text>
+        <text class="code" x="346" y="455">MOS  → exit reason, x0-x5, esr, far</text>
+        <text class="code" x="346" y="478">MOS  → consent handle, epoch, digest</text>
+
+        <text class="code" x="140" y="440" text-anchor="middle">rc_os_enter_realm()</text>
+        <text class="s" x="140" y="462" text-anchor="middle">result in, exit out</text>
+        <text class="code" x="860" y="440" text-anchor="middle">pico_task_run()</text>
+        <text class="s" x="860" y="462" text-anchor="middle">exit reason, handle out</text>
+        <polyline class="rk both" points="252,450 328,450"></polyline>
+        <text class="s" x="290" y="441" text-anchor="middle">both</text>
+        <polyline class="rk both" points="672,450 748,450"></polyline>
+        <text class="s" x="710" y="441" text-anchor="middle">both</text>
+      </svg>
+    </div>
+    <figcaption><b>Queueing a command makes no call.</b> The host writes an 8-word record and commits it by storing <code>RC_REDY</code> last, under <code>rcb_lock</code>. MOS runs every ready record at the start of the next FID 79 entry, before that entry's own command. <code>rc_pico_drain()</code> forces such an entry with the no-op <code>FAKE_REC_ENTER</code>. The positions P and C are kept in separate memory: P in the host, C in the RMM.</figcaption>
+  </figure>
+      <hr />
+
+      <h2>Consent Is the One Step the Host Cannot Forge</h2>
+      <p>Without consent, any host could call <code>FORK_BEGIN</code> on any Realm and copy it. So consent sits behind <code>RSI_PICO_FORK_AUTHORIZE</code> (RSI 31), which does <strong>not</strong> exist in the host's RMI dispatch table. Only MOS inside a Realm entry can call it.</p>
+      <ol>
+        <li>The source task calls <code>syscall(504)</code> and exits via <code>SVC</code>.</li>
+        <li>The host queues <code>TASK_EXPORT</code>, raises the queue fence, and re-enters the Realm with <code>exit_type = IRQ</code> (not <code>SVC</code>, otherwise MOS would complete syscall 504 with a fake return value and step past the <code>svc</code>).</li>
+        <li>MOS stops <em>before</em> user code runs, checks the async ring is completely <code>RC_FREE</code>, walks the task's stage-1 tables (<code>RSI 32 FORK_GRAPH</code>), writes the register capsule (<code>x0-x30</code>, <code>PC</code>, <code>PSTATE</code>, <code>SP_EL0</code>, <code>TPIDR_EL0</code>, FP/SIMD, signals) into a Realm-owned <code>cap_buf</code> page (<code>RSI 33 FORK_CAPSULE</code>), and calls <code>RSI 31</code>.</li>
+        <li>The RMM re-walks the page graph and mints a single-use handle bound to <strong>Realm &amp; task</strong>, <strong>page-graph digest &amp; count</strong>, <strong>capsule digest</strong>, and <strong><code>begin_epoch = run_epoch + 1</code></strong>.</li>
+      </ol>
+      <p>Every FID 79 entry bumps <code>rcsm_rec_run_epoch</code>, so any extra Realm entry between consent and <code>FORK_BEGIN</code> makes the handle stale. The handle itself isn't a secret; what protects <code>BEGIN</code> is <code>fork_auth.valid</code>, which only the RSI path can set.</p>
+      <figure>
+    <div class="fig">
+      <svg class="sketch" viewBox="0 0 1000 1000" role="img" aria-label="Sequence: the task calls syscall 504; the host arms an export, then enters the Realm with exit type IRQ; MOS stops at the boundary, asks the RMM for the page graph, registers the capsule and requests authorization; the RMM binds the handle to epoch E+2; the host presents it at FORK_BEGIN with no Realm entry in between.">
+        <rect class="rk" x="20" y="20" width="140" height="44" data-fill="realm"></rect>
+        <text x="90" y="48" text-anchor="middle">source task</text>
+        <rect class="rk" x="255" y="20" width="150" height="44"></rect>
+        <text x="330" y="48" text-anchor="middle">Host Linux</text>
+        <rect class="rk" x="515" y="20" width="150" height="44"></rect>
+        <text x="590" y="48" text-anchor="middle">MOS</text>
+        <rect class="rk" x="745" y="20" width="150" height="44"></rect>
+        <text x="820" y="48" text-anchor="middle">RMM</text>
+        <text class="hd mut" x="950" y="47" text-anchor="middle">EPOCH</text>
+
+        <polyline class="rk dash c-mut" points="90,66 90,990" data-rough="0.3"></polyline>
+        <polyline class="rk dash c-mut" points="330,66 330,990" data-rough="0.3"></polyline>
+        <polyline class="rk dash c-mut" points="590,66 590,990" data-rough="0.3"></polyline>
+        <polyline class="rk dash c-mut" points="820,66 820,990" data-rough="0.3"></polyline>
+
+        <polyline class="rk arrow" points="92,104 326,104"></polyline>
+        <text class="s" x="210" y="95" text-anchor="middle">syscall(504), exit SVC</text>
+        <text class="code" x="950" y="108" text-anchor="middle">E</text>
+
+        <rect class="rk" x="250" y="122" width="160" height="32" data-solid=""></rect>
+        <text class="code" x="330" y="143" text-anchor="middle">reach_boundary()</text>
+
+        <polyline class="rk arrow" points="332,190 586,190"></polyline>
+        <text class="s" x="460" y="181" text-anchor="middle">queue TASK_EXPORT, drain</text>
+        <rect class="rk" x="505" y="204" width="170" height="32" data-solid=""></rect>
+        <text class="code" x="590" y="225" text-anchor="middle">fork_auth_pending = 1</text>
+
+        <polyline class="rk dash arrow" points="588,264 334,264"></polyline>
+        <text class="s" x="460" y="255" text-anchor="middle">return</text>
+        <text class="s mut" x="820" y="268" text-anchor="middle">entry ends: epoch++</text>
+        <text class="code" x="950" y="268" text-anchor="middle">E+1</text>
+
+        <rect class="rk" x="250" y="290" width="160" height="32" data-solid=""></rect>
+        <text class="code" x="330" y="311" text-anchor="middle">exit_type := IRQ</text>
+
+        <polyline class="rk arrow" points="332,352 586,352"></polyline>
+        <text class="s" x="460" y="343" text-anchor="middle">SMC 79 TASK_RUN</text>
+        <rect class="rk" x="490" y="370" width="200" height="50" data-solid=""></rect>
+        <text class="s" x="590" y="391" text-anchor="middle">stop before user code</text>
+        <text class="code" x="590" y="410" text-anchor="middle">fence: ring all RC_FREE?</text>
+
+        <rect class="rk c-mut" x="20" y="420" width="140" height="50" data-solid=""></rect>
+        <text class="s mut" x="90" y="441" text-anchor="middle">blocked in the</text>
+        <text class="s mut" x="90" y="460" text-anchor="middle">syscall throughout</text>
+
+        <polyline class="rk arrow" points="592,452 816,452"></polyline>
+        <text class="s" x="705" y="443" text-anchor="middle">RSI 32 FORK_GRAPH</text>
+        <rect class="rk" x="735" y="466" width="170" height="50" data-solid=""></rect>
+        <text class="s" x="820" y="487" text-anchor="middle">walk task stage-1</text>
+        <text class="s" x="820" y="506" text-anchor="middle">→ allowlist, digest</text>
+
+        <rect class="rk" x="490" y="530" width="200" height="32" data-solid=""></rect>
+        <text class="s" x="590" y="551" text-anchor="middle">write capsule into cap_buf</text>
+
+        <polyline class="rk arrow" points="592,590 816,590"></polyline>
+        <text class="s" x="705" y="581" text-anchor="middle">RSI 33 FORK_CAPSULE</text>
+        <rect class="rk" x="735" y="604" width="170" height="32" data-solid=""></rect>
+        <text class="s" x="820" y="625" text-anchor="middle">record capsule PA</text>
+
+        <polyline class="rk arrow" points="592,664 816,664"></polyline>
+        <text class="s" x="705" y="655" text-anchor="middle">RSI 31 AUTHORIZE</text>
+        <rect class="rk c-realm" x="735" y="678" width="170" height="68" data-solid=""></rect>
+        <text class="s" x="820" y="698" text-anchor="middle">re-walk the graph</text>
+        <text class="s" x="820" y="717" text-anchor="middle">mint the handle</text>
+        <text class="code c-realm" x="820" y="737" text-anchor="middle">begin_epoch = E+2</text>
+
+        <rect class="rk" x="470" y="760" width="240" height="50" data-solid=""></rect>
+        <text class="s" x="590" y="781" text-anchor="middle">handle, epoch, digest → ptsk_ee</text>
+        <text class="s" x="590" y="800" text-anchor="middle">report IRQ, skip run_realm()</text>
+
+        <polyline class="rk dash arrow" points="588,836 334,836"></polyline>
+        <text class="s" x="460" y="827" text-anchor="middle">return: no user code ran</text>
+        <text class="s mut" x="820" y="840" text-anchor="middle">epoch++</text>
+        <text class="code" x="950" y="840" text-anchor="middle">E+2</text>
+
+        <rect class="rk" x="240" y="856" width="180" height="32" data-solid=""></rect>
+        <text class="s" x="330" y="877" text-anchor="middle">prepare(): build child</text>
+
+        <polyline class="rk arrow c-realm" points="332,912 816,912" data-sw="2"></polyline>
+        <text class="s c-realm" x="575" y="903" text-anchor="middle">FORK_BEGIN(handle, E+2, digest)</text>
+        <rect class="rk c-realm" x="720" y="926" width="200" height="50" data-solid=""></rect>
+        <text class="s" x="820" y="947" text-anchor="middle">check handle, owner,</text>
+        <text class="s" x="820" y="966" text-anchor="middle">digest, epoch → FROZEN</text>
+
+        <polyline class="rk c-ns" points="962,852 974,852 974,900 962,900" data-rough="0.5"></polyline>
+        <text class="s c-ns" x="958" y="881" text-anchor="end">held</text>
+        <text class="s c-ns" x="992" y="921" text-anchor="end">still E+2</text>
+      </svg>
+    </div>
+    <figcaption><b>Two Realm entries, then BEGIN with none in between.</b> Every FID 79 entry increments <code>rcsm_rec_run_epoch</code> (<code>run.c:829</code>). The handle is valid only at the epoch after the entry that minted it. So the host drives the second entry itself and calls BEGIN without re-entering the source. Returning <code>-EAGAIN</code> to user space and retrying would cost two more entries, and BEGIN refused that every time (<code>0x501</code>, the epoch check).</figcaption>
+  </figure>
+      <hr />
+
+      <h2><code>prepare()</code>: Build First, Then Freeze</h2>
+      <p>Inside <code>copy_process()</code>, <code>rcsm_realm_fork_prepare()</code> runs every heavy, sleepable step <strong>before</strong> freezing the parent (memory reclaim during a freeze could evict the parent's file-backed text, and a frozen task cannot fault it back). Inside the frozen window, allocations strictly use <code>GFP_NOWAIT</code>.</p>
+      <figure>
+    <div class="fig">
+      <svg class="sketch" viewBox="0 0 1000 300" role="img" aria-label="Pipeline: build the child Realm; then, with the parent frozen, BEGIN, copy pages, copy the capsule, SEAL, GATE to READY, start MOS in the child, END to thaw; then the child imports the capsule and the parent's syscall returns the PID.">
+        <polyline class="rk dash c-realm" points="150,54 150,44 970,44 970,54" data-rough="0.6"></polyline>
+        <text class="s c-realm" x="560" y="34" text-anchor="middle">parent frozen: no Realm entry, no sleeping allocations</text>
+
+        <rect class="rk" x="30" y="62" width="100" height="76"></rect>
+        <text class="s" x="80" y="94" text-anchor="middle">build the</text>
+        <text class="s" x="80" y="114" text-anchor="middle">child Realm</text>
+        <text class="code xs mut" x="80" y="160" text-anchor="middle">build_dest()</text>
+
+        <rect class="rk" x="150" y="62" width="100" height="76"></rect>
+        <text class="s" x="200" y="94" text-anchor="middle">BEGIN</text>
+        <text class="s" x="200" y="114" text-anchor="middle">check, freeze</text>
+        <text class="code xs mut" x="200" y="160" text-anchor="middle">fork_begin()</text>
+
+        <rect class="rk" x="270" y="62" width="100" height="76" data-fill="realm"></rect>
+        <text class="s" x="320" y="94" text-anchor="middle">copy pages</text>
+        <text class="s" x="320" y="114" text-anchor="middle">1 RMI each</text>
+        <text class="code xs mut" x="320" y="160" text-anchor="middle">copy_all()</text>
+
+        <rect class="rk" x="390" y="62" width="100" height="76" data-fill="realm"></rect>
+        <text class="s" x="440" y="94" text-anchor="middle">copy the</text>
+        <text class="s" x="440" y="114" text-anchor="middle">capsule</text>
+        <text class="code xs mut" x="440" y="160" text-anchor="middle">copy_capsule()</text>
+
+        <rect class="rk" x="510" y="62" width="100" height="76"></rect>
+        <text class="s" x="560" y="94" text-anchor="middle">SEAL</text>
+        <text class="s" x="560" y="114" text-anchor="middle">all consumed?</text>
+        <text class="code xs mut" x="560" y="160" text-anchor="middle">fork_seal()</text>
+
+        <rect class="rk" x="630" y="62" width="100" height="76"></rect>
+        <text class="s" x="680" y="94" text-anchor="middle">GATE</text>
+        <text class="s" x="680" y="114" text-anchor="middle">INIT → READY</text>
+        <text class="code xs mut" x="680" y="160" text-anchor="middle">fork_gate()</text>
+
+        <rect class="rk" x="750" y="62" width="100" height="76"></rect>
+        <text class="s" x="800" y="94" text-anchor="middle">start MOS</text>
+        <text class="s" x="800" y="114" text-anchor="middle">in the child</text>
+        <text class="code xs mut" x="800" y="160" text-anchor="middle">init_realm_mos()</text>
+
+        <rect class="rk" x="870" y="62" width="100" height="76"></rect>
+        <text class="s" x="920" y="94" text-anchor="middle">END</text>
+        <text class="s" x="920" y="114" text-anchor="middle">thaw parent</text>
+        <text class="code xs mut" x="920" y="160" text-anchor="middle">fork_end()</text>
+
+        <polyline class="rk arrow" points="30,186 968,186" data-rough="0.6"></polyline>
+        <text class="code xs mut" x="30" y="210">rcsm_realm_fork_prepare() ← copy_process(), kernel/fork.c:2280</text>
+
+        <rect class="rk" x="30" y="232" width="460" height="52" data-fill="realm"></rect>
+        <text class="s" x="260" y="263" text-anchor="middle">child: rcsm_clone_task() imports the capsule, first entry, x0 = 0</text>
+        <rect class="rk" x="510" y="232" width="460" height="52"></rect>
+        <text class="s" x="740" y="263" text-anchor="middle">parent: the syscall returns the child's PID</text>
+      </svg>
+    </div>
+    <figcaption><b>Hatched stages move protected bytes; the rest move metadata.</b> Each prepare() call has one transaction token, returned by BEGIN and bound to an epoch. Every later RMI in the transaction must present it.</figcaption>
+  </figure>
+      <hr />
+
+      <h2>Why the Host Never Sees a Single Byte</h2>
+      <ol>
+        <li><strong>Bytes stay in Realm PAS.</strong> Sources are <code>DATA</code> pages of Realm A; destinations must already be <code>DELEGATED</code> (GPT flipped to Realm PAS and zeroed). The copy is a <code>memcpy</code> inside the RMM with no NS bounce page. A host read faults on the GPT.</li>
+        <li><strong>The host cannot name the source.</strong> It supplies a destination PA and VA; the RMM looks up the source PA in its allowlist built from Realm A's own tables. <code>FORK_VERIFY_NEXT</code> even tells the host which VA comes next.</li>
+        <li><strong>Registers never touch NS memory.</strong> The capsule used to sit on an NS page (which exposed every register to the host). Now MOS writes it into Realm-owned <code>cap_buf</code>, registers its address with RSI 33, and <code>CAPSULE_CREATE_COPY</code> reads the RMM-recorded PA directly.</li>
+        <li><strong>Nothing comes back readable.</strong> Failed copies, data destroys, and table destroys all zero pages before returning them to <code>DELEGATED</code>, before <code>UNDELEGATE</code> ever returns them to the host.</li>
+      </ol>
+<figure>
+    <div class="fig">
+      <svg class="sketch" viewBox="0 0 1000 550" role="img" aria-label="The host delegates a page and names only the virtual address and destination page; the RMM finds the source page in its allowlist and copies inside RMM memory; a host read of either page faults. Lifecycle: host page, delegated and zeroed, child data, destroyed and zeroed, undelegated back to the host.">
+        <rect class="rk" x="30" y="40" width="270" height="220"></rect>
+        <text class="t" x="165" y="70" text-anchor="middle">Host Linux</text>
+        <text class="s" x="50" y="106">1  take a free page</text>
+        <text class="code" x="50" y="124">__get_free_page()</text>
+        <text class="s" x="50" y="154">2  delegate it to Realm B</text>
+        <text class="code" x="50" y="172">GRANULE_DELEGATE(pa)</text>
+        <text class="s" x="50" y="202">3  ask for the copy</text>
+        <text class="code" x="50" y="220">DATA_CREATE_COPY(root, va, pa)</text>
+        <text class="s mut" x="50" y="246">the va itself comes from the RMM</text>
+
+        <rect class="rk" x="370" y="40" width="310" height="220"></rect>
+        <text class="t" x="525" y="70" text-anchor="middle">RMM</text>
+        <rect class="rk" x="390" y="86" width="270" height="92" data-solid=""></rect>
+        <text class="code xs mut" x="405" y="108">allowlist, from the source's own tables</text>
+        <text class="code" x="405" y="134">va_1 → src_1   used</text>
+        <text class="code" x="405" y="158">va_2 → src_2   free</text>
+        <text class="code" x="525" y="212" text-anchor="middle">memcpy(dst, src, 4K)</text>
+        <text class="code xs mut" x="525" y="236" text-anchor="middle">fork_copy_commit() · fork.c:1326</text>
+
+        <rect class="rk" x="740" y="40" width="230" height="96" data-fill="realm"></rect>
+        <text x="855" y="70" text-anchor="middle">source page</text>
+        <text class="code" x="855" y="94" text-anchor="middle">DATA · Realm A</text>
+        <text class="code xs mut" x="855" y="116" text-anchor="middle">PA from the allowlist</text>
+
+        <rect class="rk" x="740" y="164" width="230" height="96" data-fill="realm"></rect>
+        <text x="855" y="194" text-anchor="middle">child page</text>
+        <text class="code" x="855" y="218" text-anchor="middle">DELEGATED → DATA</text>
+        <text class="code xs mut" x="855" y="240" text-anchor="middle">Realm B</text>
+
+        <polyline class="rk arrow" points="302,215 368,215"></polyline>
+        <text class="s" x="335" y="206" text-anchor="middle">va, pa</text>
+        <polyline class="rk arrow" points="738,110 684,110"></polyline>
+        <text class="s" x="711" y="101" text-anchor="middle">read</text>
+        <polyline class="rk arrow" points="682,212 738,212"></polyline>
+        <text class="s" x="710" y="203" text-anchor="middle">write</text>
+
+        <polyline class="rk dash arrow c-ns" points="165,262 165,300 855,300 855,264"></polyline>
+        <polyline class="rk c-ns" points="547,287 573,313" data-sw="2.4"></polyline>
+        <polyline class="rk c-ns" points="573,287 547,313" data-sw="2.4"></polyline>
+        <text class="s c-ns" x="560" y="332" text-anchor="middle">a host read through its linear map takes a granule protection fault</text>
+
+        <text class="hd mut" x="30" y="378">LIFE OF A CHILD PAGE</text>
+        <rect class="rk" x="30" y="392" width="160" height="64"></rect>
+        <text x="110" y="418" text-anchor="middle">host page</text>
+        <text class="code" x="110" y="440" text-anchor="middle">NS · readable</text>
+
+        <rect class="rk" x="280" y="392" width="160" height="64" data-fill="realm"></rect>
+        <text x="360" y="418" text-anchor="middle">delegated</text>
+        <text class="code" x="360" y="440" text-anchor="middle">Realm PAS, zeroed</text>
+
+        <rect class="rk" x="530" y="392" width="160" height="64" data-fill="realm"></rect>
+        <text x="610" y="418" text-anchor="middle">child page</text>
+        <text class="code" x="610" y="440" text-anchor="middle">DATA · Realm B</text>
+
+        <rect class="rk" x="780" y="392" width="160" height="64" data-fill="realm"></rect>
+        <text x="860" y="418" text-anchor="middle">destroyed</text>
+        <text class="code" x="860" y="440" text-anchor="middle">zeroed, DELEGATED</text>
+
+        <polyline class="rk arrow" points="192,424 278,424"></polyline>
+        <text class="code xs" x="235" y="414" text-anchor="middle">DELEGATE</text>
+        <text class="s" x="235" y="444" text-anchor="middle">GPT flip</text>
+        <polyline class="rk arrow" points="442,424 528,424"></polyline>
+        <text class="code xs" x="485" y="414" text-anchor="middle">COPY</text>
+        <text class="s" x="485" y="444" text-anchor="middle">RMM memcpy</text>
+        <polyline class="rk arrow" points="692,424 778,424"></polyline>
+        <text class="code xs" x="735" y="414" text-anchor="middle">DESTROY</text>
+        <text class="s" x="735" y="444" text-anchor="middle">RMM zeroes</text>
+        <polyline class="rk arrow" points="860,458 860,506 110,506 110,460"></polyline>
+        <text class="s" x="485" y="530" text-anchor="middle">UNDELEGATE: the page goes back to the host already zeroed</text>
+      </svg>
+    </div>
+    <figcaption><b>The host names a destination, never a source.</b> The page contents move only inside RMM memory, between two pages in Realm PAS. The host holds physical addresses for both pages, and that is all it holds.</figcaption>
+  </figure>
+            <div class="split">
+        <div class="sbox ns">
+          <h3>The host can see</h3>
+          <ul>
+            <li>which VAs are copied, and how many</li>
+            <li>destination PAs (it allocated them)</li>
+            <li>graph digest, count, handle, epoch, capsule digest</li>
+            <li>timing and syscall arguments</li>
+          </ul>
+        </div>
+        <div class="sbox realm">
+          <h3>The host never sees</h3>
+          <ul>
+            <li>parent or child page contents</li>
+            <li>the capsule (regs, FP/SIMD, signals)</li>
+            <li>child's stage-1 tables</li>
+            <li>MOS task contexts (child maps 0 NS pages)</li>
+          </ul>
+        </div>
+      </div>
+      <hr />
+
+      <h2>Known Gaps (Real Systems Have Them)</h2>
+      <ul>
+        <li><strong>Host-side fence check is advisory:</strong> <code>fence_quiesced</code> isn't checked in <code>realm-fork.c</code> yet, so MOS's empty-ring check before consent is the real enforcement.</li>
+        <li><strong><code>END_COMMIT</code> is always refused:</strong> the parent is thawed by the <code>END_ABORT</code> sent right after it, which works, though the trace reads like an aborted fork.</li>
+        <li><strong>Per-task callback ring is dormant:</strong> MOS consumes it, no host code populates it yet.</li>
+        <li><strong>Consent costs an extra Realm entry:</strong> about half of fork time on the FVP model. Minting consent during syscall 504's existing <code>SVC</code> exit would drop that extra entry.</li>
+      </ul>
+      <p>The end-to-end test (<code>./rr_task_n ./realm-fork</code>) passes when the child calls RSI 34 from inside and proves it is running in a different Realm ID than its parent.</p>
+    </article>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+  <script>
+  (function () {
+    var SVGNS = 'http://www.w3.org/2000/svg';
+    function pts(el) {
+      return el.getAttribute('points').trim().split(/\s+/).map(function (p) {
+        var xy = p.split(','); return [parseFloat(xy[0]), parseFloat(xy[1])];
+      });
+    }
+    function head(rc, a, b, opts) {
+      var ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = 10, s = 0.46;
+      return rc.linearPath([
+        [b[0] - L * Math.cos(ang - s), b[1] - L * Math.sin(ang - s)],
+        b,
+        [b[0] - L * Math.cos(ang + s), b[1] - L * Math.sin(ang + s)]
+      ], opts);
+    }
+    function colorClasses(el) {
+      return (el.getAttribute('class') || '').split(/\s+/).filter(function (c) {
+        return c.indexOf('c-') === 0;
+      }).join(' ');
+    }
+    function sketch() {
+      if (!window.rough) return;
+      document.querySelectorAll('svg.sketch').forEach(function (svg, si) {
+        var rc = rough.svg(svg);
+        svg.querySelectorAll('.rk').forEach(function (el, i) {
+          var seed = (si + 1) * 997 + i * 13 + 1;
+          var dash = el.classList.contains('dash');
+          var o = {
+            seed: seed,
+            roughness: parseFloat(el.getAttribute('data-rough') || '1'),
+            bowing: 1.1,
+            stroke: 'currentColor',
+            strokeWidth: parseFloat(el.getAttribute('data-sw') || '1.5'),
+            disableMultiStroke: dash
+          };
+          if (dash) o.strokeLineDash = [7, 6];
+          var g = document.createElementNS(SVGNS, 'g');
+          g.setAttribute('class', 'rough ' + colorClasses(el));
+          var tag = el.tagName.toLowerCase();
+          if (tag === 'rect') {
+            var x = +el.getAttribute('x'), y = +el.getAttribute('y'),
+                w = +el.getAttribute('width'), h = +el.getAttribute('height');
+            var fill = el.getAttribute('data-fill');
+            if (fill) {
+              var hg = document.createElementNS(SVGNS, 'g');
+              hg.setAttribute('class', 'hatch c-' + fill);
+              hg.appendChild(rc.rectangle(x, y, w, h, {
+                seed: seed + 501, roughness: 1.1, stroke: 'none',
+                fill: 'currentColor', fillStyle: 'hachure',
+                hachureGap: 8, hachureAngle: -41, fillWeight: 1
+              }));
+              g.appendChild(hg);
+            }
+            g.appendChild(rc.rectangle(x, y, w, h, o));
+          } else if (tag === 'polyline') {
+            var p = pts(el);
+            g.appendChild(rc.linearPath(p, o));
+            var ho = { seed: seed + 7, roughness: 0.5, stroke: 'currentColor', strokeWidth: o.strokeWidth };
+            if (el.classList.contains('arrow') || el.classList.contains('both')) {
+              g.appendChild(head(rc, p[p.length - 2], p[p.length - 1], ho));
+            }
+            if (el.classList.contains('both')) {
+              g.appendChild(head(rc, p[1], p[0], ho));
+            }
+          } else { return; }
+          if (el.hasAttribute('data-solid')) {
+            el.style.stroke = 'transparent';
+            el.parentNode.insertBefore(g, el.nextSibling);
+          } else {
+            el.style.display = 'none';
+            el.parentNode.insertBefore(g, el);
+          }
+        });
+      });
+    }
+    try { sketch(); } catch (e) {}
+  })();
+  </script>
+</body>
+</html>

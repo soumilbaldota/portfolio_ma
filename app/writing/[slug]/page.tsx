@@ -75,9 +75,11 @@ export default async function BlogPostPage({
 
         {post.slug === "simamba" && <SimambaArch />}
 
-        <article className={`blog-prose ${wide ? "max-w-[740px]" : ""}`}>
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{markdown}</ReactMarkdown>
-        </article>
+        {post.slug !== "forking-a-secret-without-reading-it" && (
+          <article className={`blog-prose ${wide ? "max-w-[740px]" : ""}`}>
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{markdown}</ReactMarkdown>
+          </article>
+        )}
 
         {post.slug === "making-tpus-go-brrr" && <SnugTpuPlots />}
       </main>

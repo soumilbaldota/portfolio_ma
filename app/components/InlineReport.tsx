@@ -101,7 +101,7 @@ export function InlineReport({ src, label }: InlineReportProps) {
           styleEl.textContent =
             scopeCss(styles, ".inline-report-root") +
             `\n.inline-report-root .container, .inline-report-root .page { max-width: 100%; padding: 0; }` +
-            `\n.inline-report-root header, .inline-report-root footer { display: none; }` +
+            `\n.inline-report-root header, .inline-report-root footer, .inline-report-root .topnav, .inline-report-root article.card > h1:first-child { display: none; }` +
             `\n.inline-report-root { background: transparent; border-radius: 16px; }` +
             `\nhtml.dark .inline-report-root {
               --bg: #111110;
@@ -127,16 +127,39 @@ export function InlineReport({ src, label }: InlineReportProps) {
           document.head.appendChild(styleEl);
         }
 
-        // Remove scripts before mounting markup
-        const scriptTexts = Array.from(doc.body.querySelectorAll("script")).map(
-          (sc) => sc.textContent || ""
-        );
-        doc.body.querySelectorAll("script").forEach((sc) => sc.remove());
+        // Collect scripts (external + inline) before removing from markup
+        const scriptEls = Array.from(doc.body.querySelectorAll("script"));
+        const extSrcs = scriptEls.filter((sc) => sc.src).map((sc) => sc.src);
+        const scriptTexts = scriptEls.filter((sc) => !sc.src).map((sc) => sc.textContent || "");
+        scriptEls.forEach((sc) => sc.remove());
 
         containerRef.current.innerHTML = doc.body.innerHTML;
 
-        // Run scripts in order scoped cleanly
+        // Also inject any Google Fonts <link> tags not already present
+        Array.from(doc.head.querySelectorAll('link[rel="stylesheet"]')).forEach((lnk) => {
+          const href = lnk.getAttribute("href");
+          if (href && !document.querySelector(`link[href="${href}"]`)) {
+            const el = document.createElement("link");
+            el.rel = "stylesheet";
+            el.href = href;
+            document.head.appendChild(el);
+          }
+        });
+
+        // Load external scripts (e.g. roughjs) first
+        for (const extSrc of extSrcs) {
+          const ext = document.createElement("script");
+          ext.src = extSrc;
+          await new Promise<void>((resolve) => {
+            ext.onload = () => resolve();
+            ext.onerror = () => resolve();
+            document.body.appendChild(ext);
+          });
+          injectedScripts.push(ext);
+        }
+        // Run inline scripts in order
         for (const code of scriptTexts) {
+          if (!code.trim()) continue;
           const safeCode = code.replace(
             /document\.getElementById\("hdr-meta"\)\.textContent\s*=/g,
             'const _hm = document.getElementById("hdr-meta"); if (_hm) _hm.textContent ='
