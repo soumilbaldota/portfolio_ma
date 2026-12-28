@@ -24,8 +24,6 @@ That's the exact reason we built the experiment around **batching** alongside pr
 
 ## Building a Harness That Doesn't Pollute the GPU
 
-![Two-process harness: vLLM serves over HTTP while a separate Rust process reads NVML out-of-band without opening a CUDA context.](https://raw.githubusercontent.com/soumilbaldota/jpt/main/overleaf/figures/fig_methodology_hld.png)
-
 Our first rule was simple: measuring energy should never add work to the GPU being measured.
 
 So we split every job into two processes:

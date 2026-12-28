@@ -9,6 +9,7 @@ import { SnugTpuPlots } from "../../components/SnugTpuPlots";
 import { SimambaArch } from "../../components/SimambaArch";
 import { SuperforkArch } from "../../components/SuperforkArch";
 import { NatVsIpv6Diagram } from "../../components/NatVsIpv6Diagram";
+import { JptHarnessDiagram } from "../../components/JptHarnessDiagram";
 import { blogs, getBlogBySlug, readBlogMarkdown } from "../../content/blogs";
 
 export function generateStaticParams() {
@@ -80,6 +81,8 @@ export default async function BlogPostPage({
         {post.slug === "container-forking-in-the-kernel" && <SuperforkArch />}
 
         {post.slug === "fuck-nat-encrypted-ipv6-chat" && <NatVsIpv6Diagram />}
+
+        {post.slug === "your-gpu-is-lying-to-you" && <JptHarnessDiagram />}
 
         {post.slug !== "forking-a-secret-without-reading-it" && (
           <article className={`blog-prose ${wide ? "max-w-[740px]" : ""}`}>
